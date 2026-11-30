@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: sima, POSTGRES_PASSWORD: sima, POSTGRES_DB: sima}
+    volumes: [pgdata:/var/lib/postgresql/data]
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: postgresql://sima:sima@db:5432/sima
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      AVALIADOR_PASSWORD: ${AVALIADOR_PASSWORD:-avaliador123}
+    volumes: [uploads:/srv/data/uploads, ./models:/srv/models]
+    depends_on: [db]
+volumes: {pgdata: {}, uploads: {}}

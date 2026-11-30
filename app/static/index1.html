@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wind Fence Care · Plataforma de Gestão de Ativos</title>
+<link rel="icon" type="image/png" href="/logo-vale.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --surface-2:#fbfcfd;
+  --border:#e5e8ec; --border-strong:#d1d6dd;
+  --text:#0f1720; --text-2:#4a5560; --text-3:#7a8590;
+  --brand:#0d5c3f; --brand-2:#0f7a52; --brand-soft:#e8f3ee;
+  --danger:#c33a2c; --danger-soft:#fbeceb;
+  --warn:#b8860b; --warn-soft:#fdf6e3;
+  --ok:#1f7a4d; --ok-soft:#e7f3ed;
+  --info:#2563a8; --info-soft:#eaf1fa;
+  --shadow-sm:0 1px 2px rgba(15,23,32,.04),0 1px 3px rgba(15,23,32,.06);
+  --shadow-md:0 2px 4px rgba(15,23,32,.04),0 4px 12px rgba(15,23,32,.06);
+  --radius:10px; --radius-sm:6px;
+  --sidebar-w:240px; --topbar-h:60px;
+}
+[data-theme="dark"]{
+  --bg:#0b1017; --surface:#131a23; --surface-2:#0f151d;
+  --border:#232c38; --border-strong:#2e3845;
+  --text:#e6ebf0; --text-2:#a0aab6; --text-3:#6b7683;
+  --brand:#2eb37a; --brand-2:#41c98c; --brand-soft:#12271f;
+  --danger:#e0574a; --danger-soft:#2a1a18;
+  --warn:#e0b544; --warn-soft:#2a2416;
+  --ok:#4cc08a; --ok-soft:#12271f;
+  --info:#5a9bd8; --info-soft:#152030;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --shadow-md:0 4px 16px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--text);
+  font:14px/1.5 'Inter',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";
+}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* ============ LOGIN ============ */
+.login-wrap{
+  min-height:100vh;display:grid;place-items:center;
+  background:radial-gradient(ellipse at top left,rgba(13,92,63,.08),transparent 55%),
+             radial-gradient(ellipse at bottom right,rgba(37,99,168,.06),transparent 55%),var(--bg);
+  padding:24px;
+}
+.login-card{
+  width:100%;max-width:400px;background:var(--surface);
+  border:1px solid var(--border);border-radius:14px;
+  box-shadow:var(--shadow-md);padding:32px;
+}
+.login-brand{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.login-brand-mark{
+  width:36px;height:36px;border-radius:9px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;
+}
+.login-brand-txt{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.login-brand-sub{font-size:11.5px;color:var(--text-3);margin-top:1px}
+.login-title{font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px}
+.login-desc{font-size:13px;color:var(--text-2);margin-bottom:24px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.field input{width:100%}
+
+/* ============ FORMS ============ */
+input,select,textarea{
+  font:inherit;width:100%;padding:8px 11px;
+  border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text);
+  transition:border-color .15s,box-shadow .15s;font-size:13.5px;
+}
+input:hover,select:hover{border-color:var(--text-3)}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(13,92,63,.12);
+}
+[data-theme="dark"] input:focus,[data-theme="dark"] select:focus{
+  box-shadow:0 0 0 3px rgba(46,179,122,.2);
+}
+input[type="range"]{
+  -webkit-appearance:none;height:4px;padding:0;border:none;
+  background:var(--border-strong);border-radius:2px;width:130px;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--brand);cursor:pointer;border:2px solid var(--surface);
+  box-shadow:0 0 0 1px var(--brand);
+}
+button{
+  font:inherit;font-size:13px;font-weight:500;cursor:pointer;
+  padding:7px 14px;border-radius:var(--radius-sm);
+  border:1px solid var(--brand);background:var(--brand);color:#fff;
+  transition:background .15s,border-color .15s,box-shadow .15s;white-space:nowrap;
+}
+button:hover{background:var(--brand-2);border-color:var(--brand-2)}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(13,92,63,.25)}
+button.ghost{background:var(--surface);color:var(--text);border-color:var(--border-strong)}
+button.ghost:hover{background:var(--surface-2);border-color:var(--text-3)}
+button.danger{background:var(--danger);border-color:var(--danger)}
+button.danger:hover{background:#a82d22;border-color:#a82d22}
+button.sm{padding:5px 10px;font-size:12px}
+button.icon{padding:6px;width:30px;height:30px;display:inline-grid;place-items:center}
+
+/* ============ APP SHELL ============ */
+.app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:100vh}
+.sidebar{
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+}
+.sb-brand{
+  height:var(--topbar-h);display:flex;align-items:center;gap:10px;
+  padding:0 14px;border-bottom:1px solid var(--border);
+}
+.sb-brand-mark{
+  width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0;
+}
+.sb-brand-txt{font-weight:600;font-size:13.5px;letter-spacing:-.01em;line-height:1.15}
+.sb-brand-sub{font-size:10.5px;color:var(--text-3);font-weight:400;letter-spacing:.01em}
+.sb-nav{flex:1;overflow-y:auto;padding:14px 10px}
+.sb-group{margin-bottom:20px}
+.sb-group-title{
+  font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--text-3);padding:0 10px 6px;user-select:none;
+}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 10px;border-radius:7px;cursor:pointer;
+  color:var(--text-2);font-size:13px;font-weight:500;
+  transition:background .12s,color .12s;
+  border:none;background:transparent;width:100%;text-align:left;
+}
+.sb-item:hover{background:var(--surface-2);color:var(--text)}
+.sb-item.active{background:var(--brand-soft);color:var(--brand)}
+[data-theme="dark"] .sb-item.active{color:var(--brand-2)}
+.sb-item svg{width:15px;height:15px;flex-shrink:0;stroke-width:1.8}
+.sb-footer{
+  padding:12px 14px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.sb-avatar{
+  width:30px;height:30px;border-radius:50%;
+  background:var(--brand-soft);color:var(--brand);
+  display:grid;place-items:center;font-weight:600;font-size:12px;flex-shrink:0;
+}
+[data-theme="dark"] .sb-avatar{color:var(--brand-2)}
+.sb-user{flex:1;min-width:0}
+.sb-user-name{font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-user-role{font-size:10.5px;color:var(--text-3);text-transform:capitalize}
+
+/* ============ MAIN ============ */
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{
+  height:var(--topbar-h);background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;position:sticky;top:0;z-index:10;
+}
+.tb-title{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tb-subtitle{font-size:11.5px;color:var(--text-3);margin-top:1px}
+.tb-actions{display:flex;align-items:center;gap:8px}
+.content{padding:24px;max-width:1400px;width:100%}
+
+/* ============ CARDS ============ */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm);
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px}
+.card-title{font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.card-sub{font-size:11.5px;color:var(--text-3);margin-top:2px;font-weight:400}
+.card-badge{
+  font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;
+  background:var(--brand-soft);color:var(--brand);letter-spacing:.02em;text-transform:uppercase;
+}
+[data-theme="dark"] .card-badge{color:var(--brand-2)}
+
+/* ============ KPI ============ */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px}
+.kpi{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 18px;
+  box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+}
+.kpi-label{
+  font-size:11.5px;font-weight:500;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;
+}
+.kpi-value{
+  font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.1;
+  font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;
+}
+.kpi-context{font-size:11.5px;color:var(--text-2);margin-top:6px;display:flex;align-items:center;gap:6px}
+.kpi-bar{height:3px;border-radius:2px;background:var(--border);overflow:hidden;margin-top:12px}
+.kpi-bar-fill{height:100%;border-radius:2px;background:var(--brand)}
+.kpi.tone-ok .kpi-bar-fill{background:var(--ok)}
+.kpi.tone-warn .kpi-bar-fill{background:var(--warn)}
+.kpi.tone-danger .kpi-bar-fill{background:var(--danger)}
+.kpi.tone-danger .kpi-value{color:var(--danger)}
+.kpi.tone-warn .kpi-value{color:var(--warn)}
+
+/* ============ BADGES ============ */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.01em;
+}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.danger{background:var(--danger-soft);color:var(--danger)}
+.badge.info{background:var(--info-soft);color:var(--info)}
+.badge.neutral{background:var(--surface-2);color:var(--text-2)}
+
+/* ============ TABLE ============ */
+.table-wrap{overflow-x:auto;margin:0 -18px;padding:0 18px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+th{
+  font-size:11px;font-weight:600;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.05em;
+  background:var(--surface-2);position:sticky;top:0;
+}
+th:first-child{border-top-left-radius:var(--radius-sm)}
+th:last-child{border-top-right-radius:var(--radius-sm)}
+tbody tr:hover{background:var(--surface-2)}
+td.num,th.num{text-align:right;font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:none}
+tr.best-row{background:var(--brand-soft)}
+tr.best-row:hover{background:var(--brand-soft)}
+
+/* ============ CHART ============ */
+.chart-wrap{overflow-x:auto}
+.chart-wrap svg{display:block;width:100%;min-width:600px}
+.bar-0{fill:var(--ok)} .bar-1{fill:var(--warn)} .bar-2{fill:var(--danger)}
+.bar-select{stroke:var(--text);stroke-width:1.5;stroke-dasharray:3 2}
+.chart-bar{cursor:pointer;transition:opacity .12s}
+.chart-bar:hover{opacity:.8}
+.chart-threshold{stroke-dasharray:4 3;stroke-width:1;opacity:.6}
+.chart-axis{font-size:9px;fill:var(--text-3)}
+
+/* ============ LAYOUTS ============ */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ============ LIST ============ */
+ul.factors{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
+ul.factors li{padding-left:18px;position:relative;font-size:12.5px;color:var(--text-2);line-height:1.5}
+ul.factors li::before{
+  content:"";position:absolute;left:0;top:7px;width:6px;height:6px;
+  border-radius:50%;background:var(--brand);opacity:.6;
+}
+
+/* ============ TOOLBAR ============ */
+.toolbar{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;
+  display:flex;flex-wrap:wrap;gap:16px 22px;align-items:flex-end;
+  box-shadow:var(--shadow-sm);
+}
+.toolbar-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.toolbar-field label{
+  font-size:11px;font-weight:500;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.05em;
+}
+.toolbar-field input[type="number"]{width:100px}
+.toolbar-field select{min-width:150px}
+
+/* ============ MISC ============ */
+.muted{color:var(--text-3);font-size:12px}
+.muted-2{color:var(--text-2);font-size:12.5px}
+.hint{font-size:11.5px;color:var(--text-3);line-height:1.55}
+.divider{height:1px;background:var(--border);margin:14px 0}
+pre{font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.6;overflow:auto}
+
+/* ============ LOGO VALE ============ */
+.vale-logo{
+  height:26px;width:auto;display:block;
+  opacity:.9;
+}
+[data-theme="dark"] .vale-logo{opacity:.95}
+.vale-logo-sm{height:22px}
+.vale-logo-wrap{
+  display:flex;align-items:center;
+  padding-left:14px;border-left:1px solid var(--border);margin-left:4px;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:900px){
+  :root{--sidebar-w:0px}
+  .app{grid-template-columns:1fr}
+  .sidebar{
+    position:fixed;left:0;top:0;bottom:0;width:240px;z-index:100;
+    transform:translateX(-100%);transition:transform .2s ease;box-shadow:var(--shadow-md);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .sb-toggle{display:inline-grid !important}
+  .content{padding:16px}
+  .toolbar{padding:12px}
+  .vale-logo{height:22px}
+}
+.sb-toggle{
+  display:none;padding:6px;width:34px;height:34px;place-items:center;
+  background:transparent;border:1px solid var(--border);color:var(--text);
+}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99}
+.backdrop.show{display:block}
+
+/* scrollbar */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:5px;border:2px solid var(--surface)}
+::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN ==================== -->
+<div class="login-wrap" id="login">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-brand-mark">W</div>
+      <div style="flex:1">
+        <div class="login-brand-txt">Wind Fence Care</div>
+        <div class="login-brand-sub">Asset Integrity Platform</div>
+      </div>
+      <img src="/logo-vale.png" alt="Vale" class="vale-logo">
+    </div>
+    <h2 class="login-title">Acesso à plataforma</h2>
+    <p class="login-desc">Entre com suas credenciais corporativas.</p>
+    <div class="field"><label for="lu">Usuário</label><input id="lu" autocomplete="username"></div>
+    <div class="field"><label for="lp">Senha</label><input id="lp" type="password" autocomplete="current-password"></div>
+    <button id="lb" style="width:100%;margin-top:8px">Entrar</button>
+    <p id="le" class="hint" style="margin-top:12px;text-align:center"></p>
+  </div>
+</div>
+
+<!-- ==================== APP ==================== -->
+<div class="app" id="app" hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-mark">W</div>
+      <div style="flex:1;min-width:0">
+        <div class="sb-brand-txt">Wind Fence Care</div>
+        <div class="sb-brand-sub">Asset Integrity</div>
+      </div>
+      <img src="/logo-vale.png" alt="Vale" class="vale-logo vale-logo-sm">
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-group">
+        <div class="sb-group-title">Operação</div>
+        <button class="sb-item" data-t="i">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+          Inspeção
+        </button>
+        <button class="sb-item" data-t="p">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+          Plano e Estratégias
+        </button>
+        <button class="sb-item" data-t="e">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+          Estoque
+        </button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-title">Inteligência</div>
+        <button class="sb-item" data-t="m">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2a4 4 0 00-4 4c0 1 .3 1.9.9 2.7A5 5 0 007 13c0 2.2 1.8 4 4 4h2a4 4 0 004-4c0-1.5-.8-2.8-2-3.5A4 4 0 0012 2z"/><path d="M9 18v3M15 18v3"/></svg>
+          IA e Previsão
+        </button>
+        <button class="sb-item" data-t="d">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Decisões
+        </button>
+      </div>
+      <div class="sb-group" id="sb-admin-group">
+        <div class="sb-group-title">Sistema</div>
+        <button class="sb-item" data-t="a">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1A1.7 1.7 0 004.7 9a1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 009 4.6h.1A1.7 1.7 0 0010.1 3V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+          Administração
+        </button>
+      </div>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-avatar" id="sb-avatar">A</div>
+      <div class="sb-user">
+        <div class="sb-user-name" id="sb-user-name">—</div>
+        <div class="sb-user-role" id="sb-user-role">—</div>
+      </div>
+      <button class="icon ghost" id="theme-toggle" title="Alternar tema">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+      <button class="icon ghost" id="out" title="Sair">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="row">
+        <button class="sb-toggle" id="sb-toggle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <div>
+          <div class="tb-title" id="tb-title">Inspeção</div>
+          <div class="tb-subtitle" id="tb-subtitle">—</div>
+        </div>
+      </div>
+      <div class="tb-actions">
+        <span class="badge info" id="tb-model">—</span>
+        <span class="badge neutral" id="tb-sources" title="Fontes de dados ativas">—</span>
+        <div class="vale-logo-wrap">
+          <img src="/logo-vale.png" alt="Vale" class="vale-logo">
+        </div>
+        <button id="sim" class="sm">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px;margin-right:4px"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          Nova inspeção
+        </button>
+      </div>
+    </header>
+    <div class="content" id="v"></div>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+
+<script>
+/* ============ HELPERS ============ */
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const f=n=>Math.round(n).toLocaleString('pt-BR');
+const R=n=>'R$ '+f(n);
+const CL=['Normal','Atenção','Crítico'];
+const CLS=['ok','warn','danger'];
+const TITLES={
+  i:['Inspeção','Mapa de criticidade e detalhamento por trecho'],
+  p:['Plano e Estratégias','Cronograma de intervenção e comparativo de abordagens'],
+  e:['Estoque','Cobertura, ponto de pedido e estoque de segurança'],
+  m:['IA e Previsão','Previsão de vento, fadiga e modelo de falha em 90 dias'],
+  d:['Decisões','Rastreabilidade e concordância com recomendações'],
+  a:['Administração','Parâmetros do modelo e gestão de dados']
+};
+
+/* ============ STATE ============ */
+let TOK=localStorage.getItem('tok'),ST=null,SEL=0,TAB='i',RC=[],MSG='',ML=null;
+
+/* ============ API ============ */
+async function api(p,o={}){
+  const h={}; if(TOK) h.Authorization='Bearer '+TOK;
+  if(o.json){h['Content-Type']='application/json';o.body=JSON.stringify(o.json);delete o.json;}
+  const r=await fetch('/api'+p,{...o,headers:h});
+  if(r.status===401&&TOK){out();throw 0;}
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.detail||'Erro '+r.status);}
+  return r.json();
+}
+
+/* ============ AUTH ============ */
+function out(){
+  TOK=null;localStorage.removeItem('tok');
+  $('#app').hidden=true;$('#login').style.display='grid';
+}
+async function login(){
+  try{
+    const r=await api('/login',{method:'POST',json:{username:$('#lu').value,password:$('#lp').value}});
+    TOK=r.token;localStorage.setItem('tok',TOK);start();
+  }catch(e){$('#le').textContent=e.message||'Falha no login.';}
+}
+async function start(){
+  $('#login').style.display='none';$('#app').hidden=false;
+  await load();
+}
+
+/* ============ LOAD ============ */
+async function load(){
+  $('#v').innerHTML='<div class="card"><div class="muted">Carregando…</div></div>';
+  try{
+    ST=await api('/state');
+    if(TAB=='d') RC=await api('/recommendations');
+    if(TAB=='m'&&ST.ml.ready){
+      ML={info:await api('/ml/info'),fc:await api('/ml/forecast')};
+    }
+    draw();
+  }catch(e){
+    $('#v').innerHTML=`<div class="card" style="border-left:3px solid var(--danger)">
+      <div class="card-title">Falha ao carregar</div>
+      <p class="muted-2" style="margin-top:6px">${e.message}</p>
+      <button class="ghost sm" style="margin-top:12px" onclick="load()">Tentar novamente</button>
+    </div>`;
+  }
+}
+
+/* ============ COMPONENTS ============ */
+const badge = lvl => `<span class="badge ${CLS[lvl]}">${CL[lvl]}</span>`;
+const kpi = (label,value,context,tone='',barPct=null) => `
+  <div class="kpi ${tone?'tone-'+tone:''}">
+    <div class="kpi-label">${label}</div>
+    <div class="kpi-value">${value}</div>
+    ${context?`<div class="kpi-context">${context}</div>`:''}
+    ${barPct!==null?`<div class="kpi-bar"><div class="kpi-bar-fill" style="width:${Math.min(100,Math.max(0,barPct))}%"></div></div>`:''}
+  </div>`;
+
+/* ============ VIEWS ============ */
+function viewI(){
+  const x=ST.items[SEL];
+  const bars=ST.items.map((t,i)=>`
+    <g class="chart-bar" data-i="${i}" tabindex="0" role="button" aria-label="${t.code} score ${t.score}">
+      <rect class="bar-${t.level}${i==SEL?' bar-select':''}"
+            x="${i*20+2}" y="${130-t.score*1.4}" width="17" height="${Math.max(2,t.score*1.4)}" rx="2"/>
+      <text x="${i*20+10.5}" y="146" font-size="8" text-anchor="middle" fill="var(--text-3)">${i+1}</text>
+    </g>`).join('');
+
+  const alts=x.alternatives.map(a=>`
+    <tr class="${a.action==x.best?'best-row':''}">
+      <td>${a.label}</td>
+      <td class="num">${R(a.cost)}</td>
+      <td class="num">${R(a.risk_after)}</td>
+      <td class="num"><b>${R(a.total)}</b></td>
+    </tr>`).join('');
+
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Mapa de criticidade</div>
+        <div class="card-sub">30 trechos de 300 m · 9 km monitorados</div>
+      </div>
+      <div class="row">
+        <span class="badge ok">Normal</span>
+        <span class="badge warn">Atenção</span>
+        <span class="badge danger">Crítico</span>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <svg viewBox="0 0 604 152" role="img" aria-label="Score por trecho">
+        <line class="chart-threshold" x1="0" x2="604" y1="${130-ST.params.crit*1.4}" y2="${130-ST.params.crit*1.4}" stroke="var(--danger)"/>
+        <line class="chart-threshold" x1="0" x2="604" y1="${130-ST.params.warn*1.4}" y2="${130-ST.params.warn*1.4}" stroke="var(--warn)"/>
+        <text class="chart-axis" x="606" y="${130-ST.params.crit*1.4+3}" text-anchor="end" font-size="8" fill="var(--text-3)" dx="-4">${ST.params.crit}</text>
+        <text class="chart-axis" x="606" y="${130-ST.params.warn*1.4+3}" text-anchor="end" font-size="8" fill="var(--text-3)" dx="-4">${ST.params.warn}</text>
+        ${bars}
+      </svg>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Trecho ${x.code} · km ${x.km}</div>
+          <div class="card-sub">${x.zone} · torre ${x.height} m · ${x.clamps} grampos</div>
+        </div>
+        ${badge(x.level)}
+      </div>
+      <div class="row-between" style="margin-bottom:10px">
+        <div>
+          <div class="muted">Score de criticidade</div>
+          <div class="mono" style="font-size:30px;font-weight:600;letter-spacing:-.03em">${x.score}<span class="muted" style="font-size:14px">/100</span></div>
+        </div>
+        <div style="text-align:right">
+          <div class="muted">Grampos defeituosos</div>
+          <div class="mono" style="font-size:22px;font-weight:600">${x.bad}<span class="muted" style="font-size:13px">/${x.clamps}</span></div>
+        </div>
+      </div>
+      <ul class="factors">${x.factors.map(z=>`<li>${z}</li>`).join('')}</ul>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Alternativas por custo esperado</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ação</th><th class="num">Custo</th><th class="num">Risco residual</th><th class="num">Total</th></tr></thead>
+          <tbody>${alts}</tbody>
+        </table>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title" style="font-size:12px">Recomendação</div>
+      <p class="muted-2" style="margin-top:6px"><b>${x.best_label}</b>${x.week?` · programado para semana ${x.week}`:''}</p>
+      <p class="hint" style="margin-top:6px">${x.why}</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Inspeção visual assistida por IA</div>
+        <div class="card-sub">Envie fotos do drone para atualizar o score do trecho ${x.code}</div>
+      </div>
+      <span class="badge ${ST.sources?.vision?.includes('simulado') ? 'warn' : 'ok'}">
+        ${ST.sources?.vision?.includes('simulado') ? '⚠ MODO SIMULADO' : 'modelo ativo'}
+      </span>
+    </div>
+    <div class="row">
+      <input type="file" id="fi" accept="image/*" multiple style="flex:1;min-width:200px">
+      <button id="up">Classificar e atualizar</button>
+    </div>
+    ${MSG?`<p class="hint" style="margin-top:10px;color:var(--ok)">${MSG}</p>`:''}
+    <p class="hint" style="margin-top:8px">A fração de grampos ruins nas fotos é extrapolada para os ${x.clamps} grampos do trecho.</p>
+  </div>`;
+}
+
+function viewP(){
+  const s=ST.strategies;
+  const rows=ST.items.filter(x=>x.week).sort((a,b)=>a.week-b.week||b.score-a.score).map(x=>`
+    <tr>
+      <td class="mono">S${x.week}</td>
+      <td><b>${x.code}</b></td>
+      <td>${badge(x.level)}</td>
+      <td>${x.best_label}</td>
+      <td class="num">${x.qty}</td>
+      <td class="num">${R(x.cost)}</td>
+    </tr>`).join('');
+
+  const strat=(n,k,desc,tone='')=>`
+    <tr class="${tone}">
+      <td><b>${n}</b><div class="hint" style="margin-top:2px">${desc}</div></td>
+      <td class="num">${R(s[k].direct)}</td>
+      <td class="num">${R(s[k].risk)}</td>
+      <td class="num"><b>${R(s[k].total)}</b></td>
+    </tr>`;
+
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Cronograma de intervenção</div>
+        <div class="card-sub">Equipe dimensionada para ${ST.params.capacity} trechos por semana</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Semana</th><th>Trecho</th><th>Nível</th><th>Ação</th><th class="num">Grampos</th><th class="num">Custo</th></tr></thead>
+        <tbody>${rows||'<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Nenhuma intervenção necessária no horizonte.</td></tr>'}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Comparativo de estratégias de manutenção</div>
+        <div class="card-sub">Custo direto + risco esperado no horizonte de ${ST.params.horizon} dias</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Estratégia</th><th class="num">Custo direto</th><th class="num">Risco esperado</th><th class="num">Total</th></tr></thead>
+        <tbody>
+          ${strat('Corretiva','corretiva','Esperar a falha ocorrer')}
+          ${strat('Calendário','calendario',`Trocar trechos com ${ST.params.calendar_age}+ meses`)}
+          ${strat('Por condição','condicao','IA + custo esperado','best-row')}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint" style="margin-top:12px">
+      Risco esperado = probabilidade no horizonte × consequência × custo de falha (${R(ST.params.fail_cost)}).
+      Parâmetros editáveis em Administração.
+    </p>
+  </div>`;
+}
+
+function stockCard(k){
+  const s=ST.stock[k];
+  const tone=s.risk?'danger':'ok';
+  const coverPct=Math.min(100,(s.cover/(s.lt*2))*100);
+  return `
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">${s.name}</div>
+        <div class="card-sub">Lead time ${s.lt} dias · ${R(s.price)}/grampo</div>
+      </div>
+      <span class="badge ${tone}">${s.risk?'Risco de ruptura':'Cobertura OK'}</span>
+    </div>
+    <div class="grid-3" style="gap:12px;margin-bottom:14px">
+      <div>
+        <div class="muted">Demanda do plano</div>
+        <div class="mono" style="font-size:20px;font-weight:600">${f(s.demand)}</div>
+        <div class="hint">${s.daily}/dia</div>
+      </div>
+      <div>
+        <div class="muted">Cobertura</div>
+        <div class="mono" style="font-size:20px;font-weight:600;color:var(${s.risk?'--danger':'--ok'})">${f(s.cover)}<span class="muted" style="font-size:12px"> dias</span></div>
+      </div>
+      <div>
+        <div class="muted">Pedido sugerido</div>
+        <div class="mono" style="font-size:20px;font-weight:600">${f(s.order)}</div>
+        <div class="hint">${R(s.order_cost)}</div>
+      </div>
+    </div>
+    <div class="kpi-bar"><div class="kpi-bar-fill" style="width:${coverPct}%;background:var(${s.risk?'--danger':'--ok'})"></div></div>
+    <div class="hint" style="margin-top:6px">Estoque de segurança: ${f(s.safety)} · cobertura vs. lead time</div>
+  </div>`;
+}
+
+const viewE=()=>`
+  <div class="grid-2">${stockCard('nac')}${stockCard('imp')}</div>
+  <p class="hint" style="margin-top:14px">
+    Estoque de segurança com nível de serviço de 95% e variabilidade de demanda de ${Math.round(ST.params.demand_cv*100)}%.
+  </p>`;
+
+function viewD(){
+  const a=ST.agreement;
+  const rows=RC.map(r=>{
+    const opts=r.alternatives.filter(z=>z.action!=r.action).map(z=>`<option value="${z.action}">${z.label}</option>`).join('');
+    const dec=r.status=='pendente'
+      ? `<div class="row">
+           <select id="sel${r.id}" style="min-width:180px;font-size:12.5px">${opts}</select>
+           <input id="nt${r.id}" placeholder="Nota (opcional)" style="width:140px;font-size:12.5px">
+           <button class="sm" data-ok="${r.id}">Aprovar</button>
+           <button class="sm ghost" data-aj="${r.id}">Ajustar</button>
+         </div>`
+      : `<div><span class="badge ${r.status=='aprovada'?'ok':'info'}">${r.status}</span>
+           ${r.status=='ajustada'?`<span class="muted-2" style="margin-left:6px">${ST.labels[r.final_action]}</span>`:''}
+           <div class="hint" style="margin-top:3px">por ${r.decided_by}${r.note?` · "${r.note}"`:''}</div>
+         </div>`;
+    return `<tr>
+      <td><b>${r.code}</b></td>
+      <td>${badge(r.level)} <span class="mono" style="margin-left:4px">${r.score}</span></td>
+      <td>${r.label}<div class="hint" style="margin-top:3px">${r.factors.slice(-1)[0]}</div></td>
+      <td>${dec}</td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Rastreabilidade de decisões</div>
+        <div class="card-sub">Cada recomendação guarda parâmetros, alternativas e versão do modelo</div>
+      </div>
+      <button id="gen">Gerar recomendações</button>
+    </div>
+    <div class="row" style="gap:24px">
+      <div>
+        <div class="muted">Concordância</div>
+        <div class="mono" style="font-size:22px;font-weight:600">${a.decided?Math.round(100*a.approved/a.decided)+'%':'—'}</div>
+      </div>
+      <div>
+        <div class="muted">Decisões registradas</div>
+        <div class="mono" style="font-size:22px;font-weight:600">${a.decided}</div>
+      </div>
+      <div>
+        <div class="muted">Aprovadas sem ajuste</div>
+        <div class="mono" style="font-size:22px;font-weight:600">${a.approved}</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Trecho</th><th>Score</th><th>Sugestão</th><th>Decisão</th></tr></thead>
+        <tbody>${rows||'<tr><td colspan="4" class="muted" style="text-align:center;padding:24px">Nenhuma recomendação gerada ainda.</td></tr>'}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function viewA(){
+  const p=ST.params;
+  const fields=[
+    ['fail_cost','Custo de falha (R$)'],
+    ['pf_scale','Fator de probabilidade no horizonte'],
+    ['inspect_cost','Custo de inspeção por trecho (R$)'],
+    ['labor_base','Mão de obra base (R$)'],
+    ['labor_per_m','Mão de obra por metro de altura (R$)'],
+    ['labor_per_clamp','Mão de obra por grampo (R$)'],
+    ['calendar_age','Idade de troca por calendário (meses)'],
+    ['crit','Limite crítico do score'],
+    ['warn','Limite de atenção do score']
+  ].map(([k,n])=>`
+    <div class="toolbar-field">
+      <label>${n}</label>
+      <input data-p="${k}" value="${p[k]}" class="mono">
+    </div>`).join('');
+
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Parâmetros do modelo de decisão</div>
+        <div class="card-sub">Alterações afetam o score e as recomendações geradas</div>
+      </div>
+      <button id="sp">Salvar parâmetros</button>
+    </div>
+    <div class="toolbar" style="margin:0">${fields}</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Restaurar dados de demonstração</div>
+        <div class="card-sub">Apaga trechos, inspeções e recomendações e recria a base</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="toolbar-field">
+        <label>Cenário</label>
+        <select id="sc">${ST.scenarios.map(s=>`<option>${s}</option>`).join('')}</select>
+      </div>
+      <button class="danger" id="rs">Restaurar base</button>
+    </div>
+  </div>`;
+}
+
+function viewM(){
+  if(!ST.ml.ready) return `
+    <div class="card" style="border-left:3px solid var(--warn)">
+      <div class="card-title">Camada de IA indisponível</div>
+      <p class="muted-2" style="margin-top:6px">Instale <span class="mono">xgboost</span> e <span class="mono">scikit-learn</span> e reinicie o servidor.</p>
+    </div>`;
+  if(!ML) return '<div class="card"><div class="muted">Carregando modelo…</div></div>';
+
+  const i=ML.info, fc=ML.fc;
+  const all=[...fc.history,...fc.forecast], mx=Math.max(...all)+2;
+  const X=k=>10+k*700/(all.length-1), Y=v=>150-v/mx*130;
+  const pts=(a,o)=>a.map((v,k)=>X(k+o).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+
+  const mx2=Math.max(...Object.values(i.importance));
+  const imp=Object.entries(i.importance).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`
+    <div style="display:flex;gap:10px;align-items:center;font-size:12.5px;margin-bottom:6px">
+      <span style="width:150px;color:var(--text-2)">${k}</span>
+      <div style="flex:1;height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden">
+        <div style="height:100%;background:var(--brand);width:${Math.round(v/mx2*100)}%"></div>
+      </div>
+      <span class="mono" style="width:40px;text-align:right;font-size:11.5px;color:var(--text-3)">${(v*100).toFixed(0)}%</span>
+    </div>`).join('');
+
+  const fr=[...fc.fatigue].sort((a,b)=>b.d90-a.d90).slice(0,12).map(r=>`
+    <tr>
+      <td><b>${r.code}</b></td>
+      <td class="num">${Math.round(r.now*100)}%</td>
+      <td class="num">${Math.round(r.d30*100)}%</td>
+      <td class="num"><b>${Math.round(r.d90*100)}%</b></td>
+    </tr>`).join('');
+
+  const syn=i.source=='sintético', adm=ST.user.role=='admin';
+  const mae=f=>`<span class="mono">${f}</span>`;
+
+  return `
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Previsão de vento · XGBoost</div>
+          <div class="card-sub">Últimos 7 dias e próximas 72 h</div>
+        </div>
+        <span class="badge info">${fc.origins} origens de teste</span>
+      </div>
+      <svg viewBox="0 0 720 170" style="width:100%">
+        <polyline fill="none" stroke="var(--brand)" stroke-width="1.6" points="${pts(fc.history,0)}"/>
+        <polyline fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 3" points="${pts([fc.history[167],...fc.forecast],167)}"/>
+        <line x1="${X(167)}" x2="${X(167)}" y1="10" y2="150" stroke="var(--text-3)" opacity=".4"/>
+        <text x="${X(167)-4}" y="164" font-size="10" text-anchor="end" fill="var(--text-3)">agora</text>
+        <text x="12" y="164" font-size="10" fill="var(--text-3)">-7 dias</text>
+        <text x="708" y="164" font-size="10" text-anchor="end" fill="var(--text-3)">+72 h (previsto)</text>
+      </svg>
+      <div class="divider"></div>
+      <div class="grid-3" style="gap:10px">
+        <div>
+          <div class="muted" style="font-size:11px">MAE XGBoost</div>
+          <div class="mono" style="font-size:16px;font-weight:600">${mae(fc.mae.xgboost)} <span class="muted" style="font-size:11px">m/s</span></div>
+        </div>
+        <div>
+          <div class="muted" style="font-size:11px">MAE persistência</div>
+          <div class="mono" style="font-size:16px;font-weight:600;color:var(--text-2)">${mae(fc.mae.persistencia)}</div>
+        </div>
+        <div>
+          <div class="muted" style="font-size:11px">Energia prevista</div>
+          <div class="mono" style="font-size:16px;font-weight:600">${fc.energy_ratio}×</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Fadiga projetada</div>
+          <div class="card-sub">rainflow + Miner · 12 trechos mais críticos</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Trecho</th><th class="num">Hoje</th><th class="num">+30d</th><th class="num">+90d</th></tr></thead>
+          <tbody>${fr}</tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:10px">Cenário: ${fc.scenario} · ${fc.days_elapsed} dias simulados</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Modelo de falha em 90 dias</div>
+          <div class="card-sub">Dados: ${i.source} · ${i.n} linhas · ${(i.prevalence*100).toFixed(1)}% falhas</div>
+        </div>
+        ${syn?'<span class="badge warn">Sintético</span>':'<span class="badge ok">Real</span>'}
+      </div>
+      <div class="grid-3" style="gap:10px;margin-bottom:14px">
+        <div>
+          <div class="muted" style="font-size:11px">AUC XGBoost</div>
+          <div class="mono" style="font-size:20px;font-weight:600">${i.auc_xgb}</div>
+        </div>
+        <div>
+          <div class="muted" style="font-size:11px">AUC árvore</div>
+          <div class="mono" style="font-size:20px;font-weight:600">${i.auc_tree}</div>
+        </div>
+      </div>
+      <div class="card-title" style="font-size:12px;margin-bottom:8px">Importância das variáveis (SHAP)</div>
+      ${imp}
+      ${syn?`<p class="hint" style="margin-top:12px">
+        <b>Atenção:</b> dados sintéticos gerados por regra conhecida. O AUC demonstra
+        funcionamento do pipeline, não desempenho real. Retreine com o histórico de falhas.
+      </p>`:''}
+      <div class="divider"></div>
+      <div class="row">
+        <button class="ghost sm" id="tt">Baixar template CSV</button>
+        ${adm?`
+          <input type="file" id="tf" accept=".csv" style="flex:1;min-width:140px">
+          <button class="sm" id="tr">Treinar</button>
+          <button class="ghost sm" id="ts">Sintético</button>
+        `:''}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Regras da árvore de decisão</div>
+        <div class="card-sub">Modelo legível para auditoria</div>
+      </div>
+      <pre style="max-height:340px;color:var(--text-2)">${i.rules}</pre>
+    </div>
+  </div>`;
+}
+
+/* ============ DRAW (CORRIGIDO) ============ */
+function draw(){
+  const k=ST.kpi, s=ST.stock[ST.selected_supplier], P=ST.params;
+  const sv=ST.strategies;
+  const gain=Math.round((1-sv.condicao.total/sv.calendario.total)*100);
+
+  // topbar
+  $('#tb-title').textContent=TITLES[TAB][0];
+  $('#tb-subtitle').textContent=TITLES[TAB][1];
+  $('#tb-model').textContent=ST.model_version;
+
+  // badge de fontes
+  if (ST.sources) {
+    const s2=ST.sources;
+    const real = !s2.wind.includes('sintétic') && !s2.failures.includes('sintétic');
+    $('#tb-sources').textContent = `vento: ${s2.wind} · falhas: ${s2.failures}`;
+    $('#tb-sources').className = 'badge ' + (real ? 'ok' : 'warn');
+  }
+
+  // sidebar user
+  $('#sb-avatar').textContent=(ST.user.username||'?')[0].toUpperCase();
+  $('#sb-user-name').textContent=ST.user.username;
+  $('#sb-user-role').textContent=ST.user.role;
+  $('#sb-admin-group').hidden = ST.user.role!='admin';
+
+  // KPIs (só nas views de operação)
+  const showKpis = (TAB=='i'||TAB=='p');
+  const kpiHtml = showKpis ? `<div class="kpi-grid">
+    ${kpi('Trechos críticos', `${k.criticos}<span class="muted" style="font-size:14px">/${ST.items.length}</span>`,
+          `${k.atencao} em atenção`, k.criticos>5?'danger':'warn', k.criticos/ST.items.length*100)}
+    ${kpi('Grampos defeituosos', f(k.bad), `de ${f(k.clamps)} avaliados`,
+          k.bad/k.clamps>0.15?'warn':'', k.bad/k.clamps*100)}
+    ${kpi('Cobertura de estoque', `${f(s.cover)}<span class="muted" style="font-size:14px"> dias</span>`,
+          `lead time ${s.lt} dias`, s.risk?'danger':'ok', Math.min(100,s.cover/(s.lt*2)*100))}
+    ${kpi('Economia vs. calendário', `${gain>=0?'−':'+'}${Math.abs(gain)}%`,
+          `por condição: ${R(sv.condicao.total)}`, gain>=0?'ok':'warn')}
+  </div>` : '';
+
+  // nav active
+  $$('.sb-item').forEach(b=>b.classList.toggle('active',b.dataset.t==TAB));
+
+  // toolbar
+  const toolbar = `
+  <div class="toolbar">
+    <div class="toolbar-field">
+      <label>Peso da visão <span class="mono">${Math.round(P.w_vision*100)}%</span></label>
+      <input type="range" id="w" min="0" max="100" value="${P.w_vision*100}">
+    </div>
+    <div class="toolbar-field">
+      <label>Peso da IA <span class="mono">${Math.round(P.w_ml*100)}%</span></label>
+      <input type="range" id="wml" min="0" max="100" value="${P.w_ml*100}">
+    </div>
+    <div class="toolbar-field">
+      <label>Equipe (trechos/sem)</label>
+      <input type="number" id="cap" min="1" max="10" value="${P.capacity}">
+    </div>
+    <div class="toolbar-field">
+      <label>Fornecimento</label>
+      <select id="sup">
+        <option value="nac" ${P.supplier=='nac'?'selected':''}>Nacional · 45 dias</option>
+        <option value="imp" ${P.supplier=='imp'?'selected':''}>Importado · 120 dias</option>
+      </select>
+    </div>
+    <div class="toolbar-field">
+      <label>Estoque de grampos</label>
+      <input type="number" id="stock" min="0" step="50" value="${P.stock}">
+    </div>
+  </div>`;
+
+  // ✅ CORREÇÃO: chama a função com ()
+  const RENDERERS = {i:viewI, p:viewP, e:viewE, m:viewM, d:viewD, a:viewA};
+  const renderer = RENDERERS[TAB];
+  const body = renderer ? renderer() : '<div class="card"><div class="muted">Seção indisponível.</div></div>';
+
+  $('#v').innerHTML = toolbar + kpiHtml + body;
+  bind();
+}
+
+/* ============ SETTINGS ============ */
+const sp=async b=>{try{await api('/settings',{method:'PUT',json:b});await load();}catch(e){alert(e.message);}};
+
+/* ============ BIND ============ */
+function bind(){
+  $$('.chart-bar').forEach(g=>{
+    const go=()=>{SEL=+g.dataset.i;MSG='';draw();};
+    g.addEventListener('click',go);
+    g.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go();}});
+  });
+
+  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
+
+  on('#up',async()=>{
+    const fs=$('#fi').files;
+    if(!fs.length) return alert('Escolha ao menos uma imagem.');
+    const fd=new FormData();[...fs].forEach(z=>fd.append('files',z));
+    try{
+      const r=await api('/assets/'+ST.items[SEL].id+'/upload',{method:'POST',body:fd});
+      MSG=`${r.bad_samples} de ${r.samples} grampos ruins · estimativa ${r.bad_estimated} no trecho · fonte: ${r.source}`;
+      await load();
+    }catch(e){alert(e.message);}
+  });
+
+  on('#gen',async()=>{
+    await api('/recommendations/generate',{method:'POST'});
+    RC=await api('/recommendations');
+    draw();
+  });
+
+  $$('[data-ok]').forEach(b=>b.onclick=async()=>{
+    const i=b.dataset.ok;
+    try{await api(`/recommendations/${i}/decision`,{method:'POST',json:{decision:'aprovada',note:$('#nt'+i).value}});await load();}
+    catch(e){alert(e.message);}
+  });
+  $$('[data-aj]').forEach(b=>b.onclick=async()=>{
+    const i=b.dataset.aj;
+    try{await api(`/recommendations/${i}/decision`,{method:'POST',json:{decision:'ajustada',final_action:$('#sel'+i).value,note:$('#nt'+i).value}});await load();}
+    catch(e){alert(e.message);}
+  });
+
+  on('#tt',async()=>{
+    const r=await fetch('/api/ml/template.csv',{headers:{Authorization:'Bearer '+TOK}});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(await r.blob());
+    a.download='modelo_falhas.csv';a.click();
+  });
+  on('#tr',async()=>{
+    const fl=$('#tf').files[0];
+    if(!fl) return alert('Escolha um CSV.');
+    const fd=new FormData();fd.append('file',fl);
+    try{await api('/ml/train',{method:'POST',body:fd});await load();}
+    catch(e){alert(e.message);}
+  });
+  on('#ts',async()=>{
+    try{await api('/ml/train',{method:'POST'});await load();}
+    catch(e){alert(e.message);}
+  });
+
+  on('#sp',()=>{
+    const b={};$$('[data-p]').forEach(i=>b[i.dataset.p]=i.value);sp(b);
+  });
+  on('#rs',async()=>{
+    if(!confirm('Restaurar os dados de demonstração?'))return;
+    try{await api('/admin/reset?scenario='+$('#sc').value,{method:'POST'});SEL=0;RC=[];await load();}
+    catch(e){alert(e.message);}
+  });
+
+  const w=$('#w'); if(w) w.oninput=e=>{const v=Math.round(e.target.value);e.target.previousElementSibling.querySelector('.mono').textContent=v+'%';};
+  const w2=$('#wml'); if(w2) w2.oninput=e=>{const v=Math.round(e.target.value);e.target.previousElementSibling.querySelector('.mono').textContent=v+'%';};
+  if(w) w.onchange=e=>sp({w_vision:e.target.value/100});
+  if(w2) w2.onchange=e=>sp({w_ml:e.target.value/100});
+  const cap=$('#cap'); if(cap) cap.onchange=e=>sp({capacity:e.target.value});
+  const sup=$('#sup'); if(sup) sup.onchange=e=>sp({supplier:e.target.value});
+  const st=$('#stock'); if(st) st.onchange=e=>sp({stock:e.target.value});
+}
+
+/* ============ THEME ============ */
+function setTheme(t){
+  document.documentElement.dataset.theme=t;
+  localStorage.setItem('theme',t);
+}
+$('#theme-toggle').onclick=()=>{
+  setTheme(document.documentElement.dataset.theme=='dark'?'light':'dark');
+};
+setTheme(localStorage.getItem('theme')||
+  (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+
+/* ============ SIDEBAR MOBILE ============ */
+$('#sb-toggle').onclick=()=>{
+  $('#sidebar').classList.toggle('open');
+  $('#backdrop').classList.toggle('show');
+};
+$('#backdrop').onclick=()=>{
+  $('#sidebar').classList.remove('open');
+  $('#backdrop').classList.remove('show');
+};
+
+/* ============ EVENTS ============ */
+$('#lb').onclick=login;
+$('#lp').onkeydown=e=>{if(e.key=='Enter')login();};
+$('#out').onclick=out;
+$('#sim').onclick=async()=>{
+  try{await api('/inspections/simulate',{method:'POST'});await load();}
+  catch(e){alert(e.message);}
+};
+$$('.sb-item').forEach(b=>{
+  b.onclick=async()=>{
+    TAB=b.dataset.t;
+    $('#sidebar').classList.remove('open');
+    $('#backdrop').classList.remove('show');
+    await load();
+  };
+});
+
+/* ============ BOOT ============ */
+if(TOK) start().catch(()=>out());
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.venv
+__pycache__
+*.pyc
+data/sima.db
+data/uploads/*
+tests
+.pytest_cache

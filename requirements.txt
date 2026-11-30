@@ -1,0 +1,15 @@
+fastapi>=0.110
+uvicorn>=0.29
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
+bcrypt>=4.1
+python-multipart>=0.0.9
+pillow>=10.0
+numpy>=1.26
+onnxruntime>=1.17
+scikit-learn>=1.4
+xgboost-cpu>=2.1; sys_platform == "linux"
+xgboost>=2.0; sys_platform != "linux"
+httpx>=0.27
+# Opcional, para usar seu modelo .pt direto (instala PyTorch, é pesado): pip install ultralytics
+
