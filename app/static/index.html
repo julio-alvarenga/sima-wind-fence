@@ -1247,7 +1247,49 @@ async function makeDroneSamples(){
   return files;
 }
 
-/* ============ DESENHO DE BOUNDING BOXES (YOLO11) ============ */
+/* ============ DESENHO DE BOUNDING BOXES & PREPARO DE UPLOAD (YOLO11) ============ */
+function prepareImageForUpload(file, maxDim=1920, maxBytes=1_800_000){
+  return new Promise((resolve)=>{
+    const rawUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = async ()=>{
+      const origW = img.naturalWidth || img.width || 640;
+      const origH = img.naturalHeight || img.height || 480;
+      // Se já for um JPEG leve e dentro da resolução, envia o arquivo original direto
+      if(file.size <= maxBytes && Math.max(origW, origH) <= maxDim && /jpe?g$/i.test(file.name)){
+        return resolve({uploadFile: file, rawUrl, origW, origH, scaleX: 1, scaleY: 1});
+      }
+      const scale = Math.min(1, maxDim / Math.max(origW, origH));
+      const targetW = Math.max(1, Math.round(origW * scale));
+      const targetH = Math.max(1, Math.round(origH * scale));
+      const cv = document.createElement('canvas');
+      cv.width = targetW;
+      cv.height = targetH;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      let blob = await new Promise(res=>cv.toBlob(res, 'image/jpeg', 0.90));
+      if(blob && blob.size > 2_500_000){
+        blob = await new Promise(res=>cv.toBlob(res, 'image/jpeg', 0.80));
+      }
+      if(!blob){
+        return resolve({uploadFile: file, rawUrl, origW, origH, scaleX: 1, scaleY: 1});
+      }
+      const safeName = (file.name || 'amostra.jpg').replace(/\.[^.]+$/, '') + '.jpg';
+      const uploadFile = new File([blob], safeName, {type: 'image/jpeg'});
+      resolve({
+        uploadFile,
+        rawUrl,
+        origW,
+        origH,
+        scaleX: origW / targetW,
+        scaleY: origH / targetH
+      });
+    };
+    img.onerror = ()=>resolve({uploadFile: file, rawUrl, origW: 0, origH: 0, scaleX: 1, scaleY: 1});
+    img.src = rawUrl;
+  });
+}
+
 function renderAnnotatedImage(imgUrl, boxes, filterMode='all'){
   return new Promise((resolve)=>{
     const img = new Image();
@@ -2149,36 +2191,83 @@ function bind(){
   async function runVisionUpload(fileList){
     if(!fileList || !fileList.length) return toast('Escolha ao menos uma imagem para classificar.','warn');
     const filesArr = [...fileList];
-    const rawUrls = filesArr.map(f=>URL.createObjectURL(f));
-    const fd=new FormData();
-    filesArr.forEach(z=>fd.append('files',z));
+    const upBtn = $('#up');
+    const origBtnTxt = upBtn ? upBtn.textContent : 'Classificar imagens';
+    if(upBtn){ upBtn.disabled = true; upBtn.textContent = 'Processando IA…'; }
     try{
-      const r=await api('/assets/'+ST.items[SEL].id+'/upload',{method:'POST',body:fd});
-      MSG=`Diagnóstico YOLO11 concluído: ${r.bad_samples} Grampo_Ruim em ${r.samples} grampos detectados · Estimativa atualizada: ${r.bad_estimated}/${ST.items[SEL].clamps} grampos ruins no trecho ${ST.items[SEL].code} (confiança média ${Math.round(r.conf*100)}%, motor: ${r.source.toUpperCase()})`;
-      const metaList = r.files || filesArr.map(f=>({filename:f.name,n:0,n_bad:0,n_ok:0,conf:r.conf,boxes:[]}));
-      PREVIEWS = await Promise.all(metaList.map(async (meta,idx)=>{
-        const boxes = meta.boxes || [];
-        const rawUrl = rawUrls[idx];
-        const annotatedUrl = await renderAnnotatedImage(rawUrl, boxes, 'all');
-        const n = meta.n ?? boxes.length;
-        const bad = meta.n_bad ?? boxes.filter(b=>b.bad).length;
-        return {
-          name: meta.filename || filesArr[idx]?.name || `Amostra ${idx+1}`,
-          rawUrl,
+      // 1) Prepara cada imagem (converte PNGs gigantes em JPEG 1920px mantendo a foto original para desenhar as boxes)
+      const prepared = await Promise.all(filesArr.map(f=>prepareImageForUpload(f)));
+      const assetId = ST.items[SEL].id;
+      const assetCode = ST.items[SEL].code;
+      const assetClamps = ST.items[SEL].clamps;
+
+      let totSamples = 0, totBad = 0, confList = [], lastSource = 'onnx';
+      const newPreviews = [];
+
+      // 2) Envia cada imagem em sua própria requisição (evita Erro 413 de limite de 4.5 MB da Vercel ao subir várias fotos)
+      for(let idx=0; idx<prepared.length; idx++){
+        const item = prepared[idx];
+        const origFile = filesArr[idx];
+        if(upBtn && prepared.length > 1){
+          upBtn.textContent = `Classificando ${idx+1}/${prepared.length}…`;
+        }
+        const fd = new FormData();
+        fd.append('files', item.uploadFile);
+        const isSingle = prepared.length === 1;
+        const r = await api(`/assets/${assetId}/upload?save=${isSingle}`, {method:'POST', body:fd});
+        const meta = (r.files && r.files[0]) || {filename: origFile.name, n: r.samples, n_bad: r.bad_samples, conf: r.conf, boxes: []};
+
+        // Reprojeta as coordenadas das bounding boxes para a resolução original da imagem
+        const scaledBoxes = (meta.boxes || []).map(b=>({
+          ...b,
+          x1: +(b.x1 * item.scaleX).toFixed(1),
+          y1: +(b.y1 * item.scaleY).toFixed(1),
+          x2: +(b.x2 * item.scaleX).toFixed(1),
+          y2: +(b.y2 * item.scaleY).toFixed(1)
+        }));
+
+        const n = meta.n ?? scaledBoxes.length;
+        const bad = meta.n_bad ?? scaledBoxes.filter(b=>b.bad).length;
+        totSamples += n;
+        totBad += bad;
+        confList.push(meta.conf || 0);
+        lastSource = r.source || meta.source || lastSource;
+
+        const annotatedUrl = await renderAnnotatedImage(item.rawUrl, scaledBoxes, 'all');
+        newPreviews.push({
+          name: origFile.name || meta.filename || `Amostra ${idx+1}`,
+          rawUrl: item.rawUrl,
           url: annotatedUrl,
           n,
           bad,
           ok: meta.n_ok ?? Math.max(0, n - bad),
           conf: meta.conf || 0,
-          width: meta.width || 0,
-          height: meta.height || 0,
-          boxes
-        };
-      }));
-      toast(`Detecção YOLO11 concluída no trecho ${ST.items[SEL].code}: ${r.samples} grampos extraídos (${r.bad_samples} defeituosos).`,'ok');
+          width: item.origW || meta.width || 0,
+          height: item.origH || meta.height || 0,
+          boxes: scaledBoxes
+        });
+      }
+
+      // 3) Se foram enviadas múltiplas imagens, consolida o resultado em um único registro de inspeção do trecho
+      let avgConf = confList.length ? +(confList.reduce((a,b)=>a+b,0)/confList.length).toFixed(2) : 0;
+      let badEstimated = totSamples > 0 ? Math.round(assetClamps * totBad / totSamples) : 0;
+      if(prepared.length > 1){
+        const sumRes = await api(`/assets/${assetId}/inspection_summary`, {
+          method: 'POST',
+          json: {samples: totSamples, bad_samples: totBad, conf: avgConf, source: lastSource}
+        });
+        badEstimated = sumRes.bad_estimated;
+        avgConf = sumRes.conf;
+      }
+
+      PREVIEWS = newPreviews;
+      MSG = `Diagnóstico YOLO11 concluído: ${totBad} Grampo_Ruim em ${totSamples} grampos detectados (${prepared.length} ${prepared.length===1?'imagem':'imagens'}) · Estimativa atualizada: ${badEstimated}/${assetClamps} grampos ruins no trecho ${assetCode} (confiança média ${Math.round(avgConf*100)}%, motor: ${lastSource.toUpperCase()})`;
+      toast(`Detecção YOLO11 concluída no trecho ${assetCode}: ${totSamples} grampos extraídos (${totBad} defeituosos).`,'ok');
       await load();
     }catch(e){
       toast(e.message,'danger');
+    }finally{
+      if(upBtn){ upBtn.disabled = false; upBtn.textContent = origBtnTxt; }
     }
   }
 

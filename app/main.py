@@ -25,7 +25,7 @@ MODEL_VERSION = "regras-v1"
 
 ALLOWED_IMG = {"JPEG", "PNG", "WEBP", "BMP", "GIF"}
 EXT = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp", "BMP": "bmp", "GIF": "gif"}
-MAX_IMG_BYTES = 8_000_000
+MAX_IMG_BYTES = 25_000_000
 
 
 # ---------- credenciais ----------
@@ -258,14 +258,15 @@ def _validate_image(data: bytes) -> str:
 
 @app.post("/api/assets/{aid}/upload")
 async def upload(aid: int, files: list[UploadFile] = File(...),
+                 save: bool = True,
                  u=Depends(auth), db=Depends(get_db)):
     a = db.get(Asset, aid)
     if not a:
         raise HTTPException(404, "Trecho não encontrado")
     if not files:
         raise HTTPException(422, "Nenhum arquivo recebido")
-    if len(files) > 10:
-        raise HTTPException(413, "Máximo de 10 imagens por envio")
+    if len(files) > 20:
+        raise HTTPException(413, "Máximo de 20 imagens por envio")
 
     last = db.query(Inspection).filter_by(asset_id=aid) \
              .order_by(Inspection.id.desc()).first()
@@ -275,7 +276,7 @@ async def upload(aid: int, files: list[UploadFile] = File(...),
     for f in files:
         data = await f.read()
         if len(data) > MAX_IMG_BYTES:
-            raise HTTPException(413, f"Imagem acima de 8 MB: {f.filename}")
+            raise HTTPException(413, f"Imagem acima de 25 MB: {f.filename}")
         fmt = _validate_image(data)
         try:
             r = vision.classify(data)
@@ -313,14 +314,50 @@ async def upload(aid: int, files: list[UploadFile] = File(...),
         bad = round(a.clamps * nb / n)
         conf = round(sum(confs) / len(confs), 2)
         sev = round(min(1.0, 0.35 + 0.65 * conf * nb / n), 2)
-    db.add(Inspection(asset_id=aid, bad=bad,
-                      severity=sev,
-                      conf=conf, defect=last.defect, source=src,
-                      model_version=vision.version(), n_samples=n, n_bad=nb,
-                      image=";".join(paths), by=u.username))
-    db.commit()
+    if save:
+        db.add(Inspection(asset_id=aid, bad=bad,
+                          severity=sev,
+                          conf=conf, defect=last.defect, source=src,
+                          model_version=vision.version(), n_samples=n, n_bad=nb,
+                          image=";".join(paths), by=u.username))
+        db.commit()
     return {"samples": n, "bad_samples": nb, "bad_estimated": bad,
             "conf": conf, "source": src, "files": per_file}
+
+
+class BatchInspectionIn(BaseModel):
+    samples: int
+    bad_samples: int
+    conf: float
+    source: str = "onnx"
+
+
+@app.post("/api/assets/{aid}/inspection_summary")
+def record_inspection_summary(aid: int, body: BatchInspectionIn,
+                              u=Depends(auth), db=Depends(get_db)):
+    a = db.get(Asset, aid)
+    if not a:
+        raise HTTPException(404, "Trecho não encontrado")
+    last = db.query(Inspection).filter_by(asset_id=aid) \
+             .order_by(Inspection.id.desc()).first()
+    n = max(0, int(body.samples))
+    nb = max(0, min(n, int(body.bad_samples)))
+    conf = round(float(body.conf or 0.0), 2)
+    if n == 0:
+        bad = 0
+        sev = 0.0
+    else:
+        bad = round(a.clamps * nb / n)
+        sev = round(min(1.0, 0.35 + 0.65 * conf * nb / n), 2)
+    db.add(Inspection(asset_id=aid, bad=bad,
+                      severity=sev,
+                      conf=conf, defect=last.defect if last else "Corrosão / folga",
+                      source=body.source,
+                      model_version=vision.version(), n_samples=n, n_bad=nb,
+                      image="batch_upload", by=u.username))
+    db.commit()
+    return {"samples": n, "bad_samples": nb, "bad_estimated": bad,
+            "conf": conf, "source": body.source}
 
 
 # ---------- recomendações ----------
