@@ -67,13 +67,28 @@ class TestSimaPlatform(unittest.TestCase):
             self.assertTrue(info["ready"])
             self.assertGreater(info["auc_xgb"], 0.5)
 
-    def test_03_vision_fallback(self):
+    def test_03_vision_real_model_and_bounding_boxes(self):
         buf = io.BytesIO()
         Image.new("RGB", (64, 64), color=(120, 140, 160)).save(buf, format="PNG")
         r1 = vision.classify(buf.getvalue())
         r2 = vision.classify(buf.getvalue())
         self.assertEqual(r1, r2)
-        self.assertGreaterEqual(r1["n"], 1)
+        self.assertIn("boxes", r1)
+        self.assertIn("width", r1)
+        self.assertIn("height", r1)
+
+        # Test real Wind Fence drone sample photo with YOLO11 model
+        sample_path = os.path.join("app", "static", "sample_drone_2.jpg")
+        if os.path.exists(sample_path):
+            with open(sample_path, "rb") as f:
+                data = f.read()
+            res = vision.classify(data)
+            self.assertIn(res["source"], ("onnx", "yolo-pt"))
+            self.assertGreaterEqual(res["n"], 1)
+            self.assertEqual(len(res["boxes"]), res["n"])
+            bx = res["boxes"][0]
+            for k in ("x1", "y1", "x2", "y2", "label", "bad", "conf"):
+                self.assertIn(k, bx)
 
     def test_04_api_health_and_auth(self):
         r = self.client.get("/api/health")
@@ -134,19 +149,27 @@ class TestSimaPlatform(unittest.TestCase):
         admin_tok = self._login("admin", "admin123")
         headers = {"Authorization": f"Bearer {admin_tok}"}
 
-        # Image upload
-        buf = io.BytesIO()
-        Image.new("RGB", (100, 100), color=(50, 100, 150)).save(buf, format="JPEG")
-        buf.seek(0)
+        # Image upload (using real Wind Fence drone sample photo)
+        sample_path = os.path.join("app", "static", "sample_drone_2.jpg")
+        if os.path.exists(sample_path):
+            with open(sample_path, "rb") as f:
+                img_bytes = f.read()
+        else:
+            buf = io.BytesIO()
+            Image.new("RGB", (100, 100), color=(50, 100, 150)).save(buf, format="JPEG")
+            img_bytes = buf.getvalue()
         up = self.client.post(
             "/api/assets/1/upload",
-            files=[("files", ("clamp.jpg", buf.getvalue(), "image/jpeg"))],
+            files=[("files", ("clamp.jpg", img_bytes, "image/jpeg"))],
             headers=headers,
         )
         self.assertEqual(up.status_code, 200, up.text)
-        self.assertIn("bad_estimated", up.json())
-        self.assertIn("files", up.json())
-        self.assertEqual(len(up.json()["files"]), 1)
+        up_json = up.json()
+        self.assertIn("bad_estimated", up_json)
+        self.assertIn("files", up_json)
+        self.assertEqual(len(up_json["files"]), 1)
+        self.assertIn("boxes", up_json["files"][0])
+        self.assertIsInstance(up_json["files"][0]["boxes"], list)
 
         # Verify history is returned in /api/state
         st_after = self.client.get("/api/state", headers=headers).json()

@@ -688,20 +688,84 @@ html[data-device="mobile"] .toast-stack{bottom:calc(var(--bnav-h) + 14px + env(s
 .corridor-top{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:12.5px}
 .corridor-meta{font-size:10.5px;color:var(--text-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ============ PREVIEW DE VISÃO COMPUTACIONAL ============ */
+/* ============ PREVIEW DE VISÃO COMPUTACIONAL & BOUNDING BOXES ============ */
+.vision-results-wrap{
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--border);
+}
+.vision-summary-bar{
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;
+  padding:11px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);
+  margin-bottom:14px;
+}
+.vision-legend{
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px;font-weight:600;
+}
+.vision-dot{
+  width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px;
+}
+.vision-dot.ok{background:#10b981;border:1.5px solid #059669}
+.vision-dot.bad{background:#ef4444;border:1.5px solid #b91c1c}
+
 .vision-preview-grid{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));
-  gap:10px;margin-top:14px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+  gap:14px;
 }
 .vision-thumb{
-  border:1px solid var(--border);border-radius:9px;overflow:hidden;
-  background:var(--surface-2);position:relative;
+  border:1px solid var(--border);border-radius:11px;overflow:hidden;
+  background:var(--surface);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;transition:transform .14s,box-shadow .14s,border-color .14s;
 }
-.vision-thumb img{
-  width:100%;height:96px;object-fit:cover;display:block;background:#091410;
+.vision-thumb:hover{
+  transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--brand);
 }
-.vision-thumb-body{padding:7px 9px;font-size:11px}
-.vision-thumb-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.vision-canvas-wrap{
+  position:relative;width:100%;aspect-ratio:16/10;background:#07130e;
+  overflow:hidden;cursor:zoom-in;display:grid;place-items:center;
+}
+.vision-canvas-wrap img{
+  width:100%;height:100%;object-fit:contain;display:block;
+}
+.vision-zoom-pill{
+  position:absolute;right:8px;bottom:8px;padding:3px 8px;border-radius:6px;
+  background:rgba(6,22,16,.82);color:#e2f2eb;font-size:10.5px;font-weight:600;
+  backdrop-filter:blur(4px);border:1px solid rgba(110,231,183,.25);pointer-events:none;
+}
+.vision-thumb-body{padding:11px 13px;font-size:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.vision-thumb-name{font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vision-stats-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  padding:7px 8px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border);
+  text-align:center;
+}
+.vision-stat-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700}
+.vision-stat-lbl{font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.03em}
+.vision-box-chips{
+  display:flex;flex-wrap:wrap;gap:4px;max-height:56px;overflow-y:auto;
+}
+.vision-box-chip{
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;
+  padding:2px 6px;border-radius:4px;border:1px solid transparent;
+}
+.vision-box-chip.bad{background:rgba(239,68,68,.12);color:var(--danger);border-color:rgba(239,68,68,.3)}
+.vision-box-chip.ok{background:rgba(16,185,129,.12);color:var(--ok);border-color:rgba(16,185,129,.3)}
+
+/* ============ MODAL INSPETOR DE BOUNDING BOXES ============ */
+.bbox-modal{
+  position:fixed;inset:0;z-index:420;display:grid;place-items:center;
+  background:rgba(4,15,11,.78);backdrop-filter:blur(5px);padding:16px;
+}
+.bbox-card{
+  width:100%;max-width:1020px;max-height:calc(100dvh - 32px);overflow-y:auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  box-shadow:0 24px 64px rgba(0,0,0,.45);padding:20px;
+}
+.bbox-stage{
+  width:100%;max-height:60dvh;background:#06110c;border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;display:grid;place-items:center;margin:12px 0;
+}
+.bbox-stage img{
+  max-width:100%;max-height:60dvh;width:auto;height:auto;object-fit:contain;display:block;
+}
 
 /* ============ ROI BANNER & IMPRESSÃO EXECUTIVA ============ */
 .roi-banner{
@@ -1070,6 +1134,46 @@ html[data-device="mobile"] .toast-stack{bottom:calc(var(--bnav-h) + 14px + env(s
   </div>
 </div>
 
+<!-- ==================== MODAL INSPETOR DE BOUNDING BOXES (YOLO11) ==================== -->
+<div class="bbox-modal" id="bbox-modal" hidden>
+  <div class="bbox-card" role="dialog" aria-modal="true" aria-labelledby="bbox-title">
+    <div class="card-head" style="margin-bottom:8px">
+      <div>
+        <div class="card-title" id="bbox-title">Inspeção Visual YOLO11 · Bounding Boxes</div>
+        <div class="card-sub" id="bbox-sub">—</div>
+      </div>
+      <div class="row">
+        <button type="button" class="sm ghost" id="bbox-dl">Baixar Imagem Anotada (PNG)</button>
+        <button class="icon ghost" id="bbox-close" type="button" aria-label="Fechar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="row-between" style="flex-wrap:wrap;gap:10px;margin-bottom:6px">
+      <div class="pill-group" id="bbox-filters">
+        <button type="button" class="filter-pill active" data-bflt="all">Todos os grampos</button>
+        <button type="button" class="filter-pill" data-bflt="bad">Apenas Defeituosos (Grampo_Ruim)</button>
+        <button type="button" class="filter-pill" data-bflt="ok">Apenas Saudáveis (Grampo_Saudavel)</button>
+      </div>
+      <div class="vision-legend">
+        <span><i class="vision-dot ok"></i>Grampo_Saudavel</span>
+        <span><i class="vision-dot bad"></i>Grampo_Ruim</span>
+      </div>
+    </div>
+    <div class="bbox-stage">
+      <img id="bbox-img" alt="Imagem anotada com bounding boxes">
+    </div>
+    <div class="table-wrap" style="max-height:190px;overflow-y:auto">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Classe Detectada</th><th>Status</th><th class="num">Confiança</th><th class="num">Coordenadas Bounding Box (px)</th><th class="num">Dimensão (L×A)</th></tr>
+        </thead>
+        <tbody id="bbox-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
 
@@ -1119,33 +1223,146 @@ function downloadCsv(filename, headers, rows){
 }
 
 async function makeDroneSamples(){
-  const samples = [
-    {name:'drone_grampo_01.png', label:'Amostra Drone #1 (Inspeção Torre)', color:'#0f5132', accent:'#ef4444', seed:17},
-    {name:'drone_grampo_02.png', label:'Amostra Drone #2 (Painel Superior)', color:'#1e3a5f', accent:'#22c55e', seed:42},
-    {name:'drone_grampo_03.png', label:'Amostra Drone #3 (Fixador Lateral)', color:'#3b2f1e', accent:'#eab308', seed:89}
+  const urls = [
+    {url:'/sample_drone_1.jpg', name:'drone_windfence_01.jpg'},
+    {url:'/sample_drone_2.jpg', name:'drone_windfence_02.jpg'},
+    {url:'/sample_drone_3.jpg', name:'drone_windfence_03.jpg'}
   ];
   const files = [];
-  for(const s of samples){
-    const cv = document.createElement('canvas');
-    cv.width = 320; cv.height = 200;
-    const ctx = cv.getContext('2d');
-    ctx.fillStyle = s.color; ctx.fillRect(0,0,320,200);
-    ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1;
-    for(let gx=0;gx<320;gx+=20){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,200);ctx.stroke();}
-    for(let gy=0;gy<200;gy+=20){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(320,gy);ctx.stroke();}
-    ctx.fillStyle = '#334155'; ctx.fillRect(70,72,180,56);
-    ctx.strokeStyle = s.accent; ctx.lineWidth = 3; ctx.strokeRect(86,60,148,80);
-    ctx.fillStyle = '#94a3b8';
-    ctx.beginPath(); ctx.arc(125,100,14,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(195,100,14,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px JetBrains Mono, monospace';
-    ctx.fillText(s.label, 14, 22);
-    ctx.fillStyle = s.accent;
-    ctx.fillText(`TELEMETRIA DRONE · SEED ${s.seed}`, 14, 184);
-    const blob = await new Promise(res=>cv.toBlob(res,'image/png'));
-    files.push(new File([blob], s.name, {type:'image/png'}));
+  for(const item of urls){
+    try{
+      const r = await fetch(item.url);
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const blob = await r.blob();
+      files.push(new File([blob], item.name, {type:'image/jpeg'}));
+    }catch(_){
+      const cv = document.createElement('canvas');
+      cv.width = 480; cv.height = 360;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#0f5132'; ctx.fillRect(0,0,480,360);
+      const blob = await new Promise(res=>cv.toBlob(res,'image/jpeg',0.9));
+      files.push(new File([blob], item.name, {type:'image/jpeg'}));
+    }
   }
   return files;
+}
+
+/* ============ DESENHO DE BOUNDING BOXES (YOLO11) ============ */
+function renderAnnotatedImage(imgUrl, boxes, filterMode='all'){
+  return new Promise((resolve)=>{
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = ()=>{
+      const w = img.naturalWidth || img.width || 640;
+      const h = img.naturalHeight || img.height || 480;
+      const cv = document.createElement('canvas');
+      cv.width = w;
+      cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const scaleFactor = Math.max(1, Math.min(w, h) / 420);
+      const lineW = Math.max(2, Math.round(2.4 * scaleFactor));
+      const fontPx = Math.max(11, Math.round(12 * scaleFactor));
+      ctx.font = `bold ${fontPx}px "JetBrains Mono", monospace`;
+
+      const filtered = (boxes || []).filter(b=>{
+        if(filterMode==='bad') return b.bad;
+        if(filterMode==='ok') return !b.bad;
+        return true;
+      });
+
+      filtered.forEach((b, idx)=>{
+        const x1 = Math.max(0, b.x1), y1 = Math.max(0, b.y1);
+        const bw = Math.max(4, b.x2 - x1), bh = Math.max(4, b.y2 - y1);
+        const color = b.bad ? '#ef4444' : '#10b981';
+        const fillTint = b.bad ? 'rgba(239, 68, 68, 0.16)' : 'rgba(16, 185, 129, 0.14)';
+
+        // Preenchimento translúcido e borda da Bounding Box
+        ctx.fillStyle = fillTint;
+        ctx.fillRect(x1, y1, bw, bh);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineW;
+        ctx.strokeRect(x1, y1, bw, bh);
+
+        // Cantoneiras técnicas
+        const cLen = Math.min(8 * scaleFactor, bw * 0.35, bh * 0.35);
+        ctx.lineWidth = lineW + 1;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1 + cLen); ctx.lineTo(x1, y1); ctx.lineTo(x1 + cLen, y1);
+        ctx.moveTo(x1 + bw - cLen, y1); ctx.lineTo(x1 + bw, y1); ctx.lineTo(x1 + bw, y1 + cLen);
+        ctx.moveTo(x1, y1 + bh - cLen); ctx.lineTo(x1, y1 + bh); ctx.lineTo(x1 + cLen, y1 + bh);
+        ctx.moveTo(x1 + bw - cLen, y1 + bh); ctx.lineTo(x1 + bw, y1 + bh); ctx.lineTo(x1 + bw, y1 + bh - cLen);
+        ctx.stroke();
+
+        // Tag superior com índice, classe e confiança
+        const shortLbl = b.bad ? 'Ruim' : 'Saudavel';
+        const txt = `#${idx+1} ${shortLbl} ${Math.round((b.conf||0)*100)}%`;
+        const tw = ctx.measureText(txt).width + 10 * scaleFactor;
+        const th = fontPx + 7 * scaleFactor;
+        const tx = Math.min(w - tw, Math.max(0, x1));
+        const ty = y1 - th >= 0 ? y1 - th : Math.min(h - th, y1 + bh);
+
+        ctx.fillStyle = b.bad ? 'rgba(185, 28, 28, 0.92)' : 'rgba(5, 150, 105, 0.92)';
+        ctx.fillRect(tx, ty, tw, th);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(txt, tx + 5 * scaleFactor, ty + fontPx + 1 * scaleFactor);
+      });
+
+      resolve(cv.toDataURL('image/png'));
+    };
+    img.onerror = ()=>resolve(imgUrl);
+    img.src = imgUrl;
+  });
+}
+
+let ACTIVE_BBOX_IDX = -1, ACTIVE_BBOX_FLT = 'all';
+
+async function openBboxModal(idx, flt='all'){
+  const p = PREVIEWS[idx];
+  if(!p) return;
+  ACTIVE_BBOX_IDX = idx;
+  ACTIVE_BBOX_FLT = flt;
+  const modal = $('#bbox-modal');
+  $('#bbox-title').textContent = `${p.name} · Trecho ${ST.items[SEL].code}`;
+  $('#bbox-sub').textContent = `${p.n} grampos detectados (${p.bad} Grampo_Ruim · ${p.ok} Grampo_Saudavel) · Confiança média: ${Math.round(p.conf*100)}% · Resolução: ${p.width||'—'}×${p.height||'—'} px`;
+
+  $$('#bbox-filters [data-bflt]').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.bflt === flt);
+    btn.onclick = ()=>openBboxModal(idx, btn.dataset.bflt);
+  });
+
+  const annotatedUrl = await renderAnnotatedImage(p.rawUrl, p.boxes, flt);
+  $('#bbox-img').src = annotatedUrl;
+
+  const dlBtn = $('#bbox-dl');
+  dlBtn.onclick = ()=>{
+    const a = document.createElement('a');
+    a.href = annotatedUrl;
+    a.download = `anotado_${p.name.replace(/\.[^.]+$/,'')}.png`;
+    a.click();
+    toast('Imagem anotada com bounding boxes baixada!','ok');
+  };
+
+  const filteredBoxes = (p.boxes || []).filter(b=>{
+    if(flt==='bad') return b.bad;
+    if(flt==='ok') return !b.bad;
+    return true;
+  });
+
+  $('#bbox-tbody').innerHTML = filteredBoxes.length ? filteredBoxes.map((b, i)=>{
+    const bw = Math.round(b.x2 - b.x1), bh = Math.round(b.y2 - b.y1);
+    return `<tr>
+      <td class="mono"><b>#${i+1}</b></td>
+      <td class="mono">${b.label}</td>
+      <td><span class="badge ${b.bad?'danger':'ok'}">${b.bad?'Defeituoso':'Saudável'}</span></td>
+      <td class="num mono"><b>${(b.conf*100).toFixed(1)}%</b></td>
+      <td class="num mono">[${Math.round(b.x1)}, ${Math.round(b.y1)}, ${Math.round(b.x2)}, ${Math.round(b.y2)}]</td>
+      <td class="num mono">${bw}×${bh} px</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6" class="muted" style="text-align:center;padding:16px">Nenhuma bounding box para o filtro selecionado.</td></tr>`;
+
+  modal.hidden = false;
 }
 
 /* ============ API ============ */
@@ -1273,19 +1490,62 @@ function viewI(){
       <td class="num"><b>${R(a.total)}</b></td>
     </tr>`).join('');
 
+  const totDet = PREVIEWS.reduce((s,p)=>s+(p.n||0), 0);
+  const totBad = PREVIEWS.reduce((s,p)=>s+(p.bad||0), 0);
+  const totOk  = Math.max(0, totDet - totBad);
+
   const previewHtml = PREVIEWS.length ? `
-    <div class="vision-preview-grid">
-      ${PREVIEWS.map(p=>`
-        <div class="vision-thumb">
-          <img src="${p.url}" alt="${p.name}">
-          <div class="vision-thumb-body">
-            <div class="vision-thumb-name" title="${p.name}">${p.name}</div>
-            <div class="row-between">
-              <span class="badge ${p.bad>0?'danger':'ok'}" style="font-size:10px;padding:1px 6px">${p.bad>0?'Defeituoso':'Saudável'}</span>
-              <span class="mono muted" style="font-size:10.5px">${Math.round(p.conf*100)}%</span>
+    <div class="vision-results-wrap">
+      <div class="vision-summary-bar">
+        <div class="vision-legend">
+          <span><b>Bounding Boxes Extraídas:</b> ${totDet} grampos (${PREVIEWS.length} ${PREVIEWS.length===1?'imagem':'imagens'})</span>
+          <span><i class="vision-dot ok"></i>${totOk} Grampo_Saudavel</span>
+          <span><i class="vision-dot bad"></i>${totBad} Grampo_Ruim</span>
+        </div>
+        <div class="row">
+          <button type="button" class="ghost sm" id="exp-bbox-csv">Exportar Detecções (CSV)</button>
+        </div>
+      </div>
+      <div class="vision-preview-grid">
+        ${PREVIEWS.map((p,idx)=>`
+          <div class="vision-thumb">
+            <div class="vision-canvas-wrap" data-bbox-open="${idx}" title="Clique para ampliar e inspecionar as bounding boxes">
+              <img src="${p.url}" alt="${p.name}">
+              <span class="vision-zoom-pill">🔍 Ampliar (${p.n} boxes)</span>
             </div>
-          </div>
-        </div>`).join('')}
+            <div class="vision-thumb-body">
+              <div class="row-between">
+                <div class="vision-thumb-name" title="${p.name}">${p.name}</div>
+                <span class="badge ${p.bad>0?'danger':p.n>0?'ok':'neutral'}" style="font-size:10px;padding:1px 6px">
+                  ${p.bad>0?`${p.bad} Defeito(s)`:p.n>0?'100% Saudável':'Sem detecção'}
+                </span>
+              </div>
+              <div class="vision-stats-row">
+                <div>
+                  <div class="vision-stat-val">${p.n}</div>
+                  <div class="vision-stat-lbl">Detectados</div>
+                </div>
+                <div>
+                  <div class="vision-stat-val" style="color:var(--ok)">${p.ok}</div>
+                  <div class="vision-stat-lbl">Saudáveis</div>
+                </div>
+                <div>
+                  <div class="vision-stat-val" style="color:var(${p.bad>0?'--danger':'--text-2'})">${p.bad}</div>
+                  <div class="vision-stat-lbl">Ruins</div>
+                </div>
+              </div>
+              ${(p.boxes && p.boxes.length) ? `
+                <div class="vision-box-chips">
+                  ${p.boxes.map((b,bi)=>`<span class="vision-box-chip ${b.bad?'bad':'ok'}" title="${b.label} · [${Math.round(b.x1)}, ${Math.round(b.y1)}, ${Math.round(b.x2)}, ${Math.round(b.y2)}]">#${bi+1} ${b.bad?'Ruim':'OK'} ${Math.round(b.conf*100)}%</span>`).join('')}
+                </div>
+              ` : `<div class="hint">Nenhum grampo acima do limiar de confiança.</div>`}
+              <div class="row-between" style="margin-top:auto;padding-top:4px">
+                <span class="mono muted" style="font-size:10.5px">Conf. média: <b>${Math.round(p.conf*100)}%</b> · ${p.width||'—'}×${p.height||'—'}px</span>
+                <button type="button" class="ghost sm" style="padding:3px 8px;font-size:11px" data-bbox-open="${idx}">Inspecionar</button>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
     </div>` : '';
 
   return `
@@ -1889,19 +2149,33 @@ function bind(){
   async function runVisionUpload(fileList){
     if(!fileList || !fileList.length) return toast('Escolha ao menos uma imagem para classificar.','warn');
     const filesArr = [...fileList];
-    const urls = filesArr.map(f=>URL.createObjectURL(f));
+    const rawUrls = filesArr.map(f=>URL.createObjectURL(f));
     const fd=new FormData();
     filesArr.forEach(z=>fd.append('files',z));
     try{
       const r=await api('/assets/'+ST.items[SEL].id+'/upload',{method:'POST',body:fd});
-      MSG=`Diagnóstico concluído: ${r.bad_samples} de ${r.samples} amostras com defeito · Estimativa atualizada: ${r.bad_estimated}/${ST.items[SEL].clamps} grampos ruins no trecho ${ST.items[SEL].code} (confiança ${Math.round(r.conf*100)}%, fonte: ${r.source})`;
-      PREVIEWS = (r.files || filesArr.map(f=>({filename:f.name,n_bad:0,conf:r.conf}))).map((meta,idx)=>({
-        name: meta.filename || filesArr[idx]?.name || `Amostra ${idx+1}`,
-        url: urls[idx],
-        bad: meta.n_bad,
-        conf: meta.conf
+      MSG=`Diagnóstico YOLO11 concluído: ${r.bad_samples} Grampo_Ruim em ${r.samples} grampos detectados · Estimativa atualizada: ${r.bad_estimated}/${ST.items[SEL].clamps} grampos ruins no trecho ${ST.items[SEL].code} (confiança média ${Math.round(r.conf*100)}%, motor: ${r.source.toUpperCase()})`;
+      const metaList = r.files || filesArr.map(f=>({filename:f.name,n:0,n_bad:0,n_ok:0,conf:r.conf,boxes:[]}));
+      PREVIEWS = await Promise.all(metaList.map(async (meta,idx)=>{
+        const boxes = meta.boxes || [];
+        const rawUrl = rawUrls[idx];
+        const annotatedUrl = await renderAnnotatedImage(rawUrl, boxes, 'all');
+        const n = meta.n ?? boxes.length;
+        const bad = meta.n_bad ?? boxes.filter(b=>b.bad).length;
+        return {
+          name: meta.filename || filesArr[idx]?.name || `Amostra ${idx+1}`,
+          rawUrl,
+          url: annotatedUrl,
+          n,
+          bad,
+          ok: meta.n_ok ?? Math.max(0, n - bad),
+          conf: meta.conf || 0,
+          width: meta.width || 0,
+          height: meta.height || 0,
+          boxes
+        };
       }));
-      toast(`Inspeção visual do trecho ${ST.items[SEL].code} processada (${r.samples} imagens).`,'ok');
+      toast(`Detecção YOLO11 concluída no trecho ${ST.items[SEL].code}: ${r.samples} grampos extraídos (${r.bad_samples} defeituosos).`,'ok');
       await load();
     }catch(e){
       toast(e.message,'danger');
@@ -1910,9 +2184,40 @@ function bind(){
 
   on('#up',()=>runVisionUpload($('#fi').files));
   on('#up-demo',async()=>{
-    toast('Gerando 3 imagens de telemetria de drone e classificando…','info');
+    toast('Carregando 3 fotos reais de Wind Fence e executando detecção YOLO11…','info');
     const demoFiles = await makeDroneSamples();
     await runVisionUpload(demoFiles);
+  });
+
+  $$('[data-bbox-open]').forEach(el=>{
+    el.onclick=()=>openBboxModal(+el.dataset.bboxOpen, 'all');
+  });
+
+  on('#exp-bbox-csv',()=>{
+    if(!PREVIEWS.length) return;
+    const rows = [];
+    PREVIEWS.forEach(p=>{
+      (p.boxes || []).forEach((b, i)=>{
+        rows.push([
+          ST.items[SEL].code,
+          p.name,
+          i+1,
+          b.label,
+          b.bad ? 'Defeituoso' : 'Saudavel',
+          (b.conf*100).toFixed(1)+'%',
+          Math.round(b.x1),
+          Math.round(b.y1),
+          Math.round(b.x2),
+          Math.round(b.y2),
+          Math.round(b.x2 - b.x1),
+          Math.round(b.y2 - b.y1)
+        ]);
+      });
+    });
+    downloadCsv(`sima_bounding_boxes_${ST.items[SEL].code}.csv`,
+      ['Trecho','Arquivo','Box_ID','Classe','Status','Confianca','X1_px','Y1_px','X2_px','Y2_px','Largura_px','Altura_px'],
+      rows
+    );
   });
 
   on('#exp-asset-csv',()=>{
@@ -2025,7 +2330,7 @@ $('#theme-toggle').onclick=()=>{
 setTheme(localStorage.getItem('theme')||
   (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 
-/* ============ SIDEBAR MOBILE ============ */
+/* ============ SIDEBAR MOBILE & MODAL BBOX ============ */
 $('#sb-toggle').onclick=()=>{
   $('#sidebar').classList.toggle('open');
   $('#backdrop').classList.toggle('show');
@@ -2034,6 +2339,10 @@ $('#backdrop').onclick=()=>{
   $('#sidebar').classList.remove('open');
   $('#backdrop').classList.remove('show');
 };
+const bboxModalEl = $('#bbox-modal'), bboxCloseEl = $('#bbox-close');
+if(bboxCloseEl) bboxCloseEl.onclick=()=>{bboxModalEl.hidden=true;};
+if(bboxModalEl) bboxModalEl.onclick=(e)=>{if(e.target===bboxModalEl) bboxModalEl.hidden=true;};
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&bboxModalEl&&!bboxModalEl.hidden) bboxModalEl.hidden=true;});
 
 /* ============ EVENTS ============ */
 $('#lb').onclick=login;

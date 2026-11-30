@@ -284,12 +284,18 @@ async def upload(aid: int, files: list[UploadFile] = File(...),
             raise HTTPException(400, f"Erro ao classificar {f.filename}")
         n += r["n"]; nb += r["n_bad"]; src = r["source"]
         confs.append(r["conf"])
+        boxes = r.get("boxes", [])
+        n_ok = max(0, r["n"] - r["n_bad"])
         per_file.append({
             "filename": f.filename or "amostra.png",
             "n": r["n"],
             "n_bad": r["n_bad"],
+            "n_ok": n_ok,
             "conf": r["conf"],
             "source": r["source"],
+            "width": r.get("width", 0),
+            "height": r.get("height", 0),
+            "boxes": boxes,
         })
         name = f"{a.code}_{uuid4().hex[:12]}.{EXT[fmt]}"
         upload_dir = os.path.join(DATA_DIR, "uploads")
@@ -300,12 +306,15 @@ async def upload(aid: int, files: list[UploadFile] = File(...),
         paths.append(path)
 
     if n == 0:
-        raise HTTPException(422, "Nenhum grampo identificado nas imagens enviadas")
-
-    bad = round(a.clamps * nb / n)
-    conf = round(sum(confs) / len(confs), 2)
+        bad = 0
+        conf = 0.0
+        sev = 0.0
+    else:
+        bad = round(a.clamps * nb / n)
+        conf = round(sum(confs) / len(confs), 2)
+        sev = round(min(1.0, 0.35 + 0.65 * conf * nb / n), 2)
     db.add(Inspection(asset_id=aid, bad=bad,
-                      severity=round(min(1.0, 0.35 + 0.65 * conf * nb / n), 2),
+                      severity=sev,
                       conf=conf, defect=last.defect, source=src,
                       model_version=vision.version(), n_samples=n, n_bad=nb,
                       image=";".join(paths), by=u.username))
