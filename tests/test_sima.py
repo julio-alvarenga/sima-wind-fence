@@ -145,6 +145,13 @@ class TestSimaPlatform(unittest.TestCase):
         )
         self.assertEqual(up.status_code, 200, up.text)
         self.assertIn("bad_estimated", up.json())
+        self.assertIn("files", up.json())
+        self.assertEqual(len(up.json()["files"]), 1)
+
+        # Verify history is returned in /api/state
+        st_after = self.client.get("/api/state", headers=headers).json()
+        self.assertIn("history", st_after["items"][0])
+        self.assertGreaterEqual(len(st_after["items"][0]["history"]), 2)
 
         # Generate and decide recommendation
         gen = self.client.post("/api/recommendations/generate", headers=headers)

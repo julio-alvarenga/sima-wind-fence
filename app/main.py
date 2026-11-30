@@ -161,10 +161,25 @@ def login(b: Login, request: Request, db=Depends(get_db)):
 def pairs(db):
     out = []
     for a in db.query(Asset).order_by(Asset.id).all():
-        i = db.query(Inspection).filter_by(asset_id=a.id).order_by(Inspection.id.desc()).first()
+        insps = db.query(Inspection).filter_by(asset_id=a.id).order_by(Inspection.id.desc()).limit(10).all()
+        i = insps[0]
+        hist = [
+            {
+                "id": h.id,
+                "ts": h.ts.isoformat() if h.ts else "",
+                "bad": h.bad,
+                "severity": h.severity,
+                "conf": h.conf,
+                "source": h.source,
+                "by": h.by,
+            }
+            for h in reversed(insps)
+        ]
+        asset_dict = {c: getattr(a, c) for c in
+                      ("id", "code", "km", "height", "age", "zone", "cf", "wind", "clamps", "fatigue")}
+        asset_dict["history"] = hist
         out.append(
-            ({c: getattr(a, c) for c in
-              ("id", "code", "km", "height", "age", "zone", "cf", "wind", "clamps", "fatigue")},
+            (asset_dict,
              {c: getattr(i, c) for c in
               ("bad", "severity", "conf", "defect", "source")})
         )
@@ -255,7 +270,7 @@ async def upload(aid: int, files: list[UploadFile] = File(...),
     last = db.query(Inspection).filter_by(asset_id=aid) \
              .order_by(Inspection.id.desc()).first()
     n = nb = 0
-    confs, paths, src = [], [], "simulado"
+    confs, paths, per_file, src = [], [], [], "simulado"
 
     for f in files:
         data = await f.read()
@@ -269,6 +284,13 @@ async def upload(aid: int, files: list[UploadFile] = File(...),
             raise HTTPException(400, f"Erro ao classificar {f.filename}")
         n += r["n"]; nb += r["n_bad"]; src = r["source"]
         confs.append(r["conf"])
+        per_file.append({
+            "filename": f.filename or "amostra.png",
+            "n": r["n"],
+            "n_bad": r["n_bad"],
+            "conf": r["conf"],
+            "source": r["source"],
+        })
         name = f"{a.code}_{uuid4().hex[:12]}.{EXT[fmt]}"
         upload_dir = os.path.join(DATA_DIR, "uploads")
         os.makedirs(upload_dir, exist_ok=True)
@@ -289,7 +311,7 @@ async def upload(aid: int, files: list[UploadFile] = File(...),
                       image=";".join(paths), by=u.username))
     db.commit()
     return {"samples": n, "bad_samples": nb, "bad_estimated": bad,
-            "conf": conf, "source": src}
+            "conf": conf, "source": src, "files": per_file}
 
 
 # ---------- recomendações ----------

@@ -120,6 +120,7 @@ def evaluate(pairs, p):
         if len(ranked) > 1:
             why += f"; a segunda melhor, {ranked[1]['label'].lower()}, custaria {brl(ranked[1]['total'])}."
         items.append({**{k: a[k] for k in ("id", "code", "km", "height", "age", "zone", "fatigue", "clamps", "wind")},
+                      "history": a.get("history", []),
                       "bad": i["bad"], "defect": i["defect"], "conf": i["conf"], "severity": i["severity"],
                       "source": i["source"], **sc, "alternatives": alts, "best": best["action"],
                       "best_label": best["label"], "qty": best["qty"], "cost": best["cost"],

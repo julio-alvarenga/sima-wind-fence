@@ -632,6 +632,100 @@ html[data-device="mobile"] .qr-card{max-width:none;border-radius:16px 16px 0 0;p
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:5px;border:2px solid var(--surface)}
 ::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
+
+/* ============ TOASTS ============ */
+.toast-stack{
+  position:fixed;right:20px;bottom:22px;z-index:500;
+  display:flex;flex-direction:column;gap:8px;max-width:360px;width:calc(100% - 40px);
+  pointer-events:none;
+}
+html[data-device="mobile"] .toast-stack{bottom:calc(var(--bnav-h) + 14px + env(safe-area-inset-bottom,0px))}
+.toast{
+  pointer-events:auto;display:flex;align-items:flex-start;gap:10px;
+  padding:12px 14px;border-radius:10px;
+  background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-left:4px solid var(--brand);
+  box-shadow:0 12px 32px rgba(15,23,32,.16);
+  font-size:12.5px;line-height:1.45;
+  animation:toastIn .2s ease-out;
+}
+.toast.ok{border-left-color:var(--ok)}
+.toast.warn{border-left-color:var(--warn)}
+.toast.danger{border-left-color:var(--danger)}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============ FILTROS & MAPA LINEAR ============ */
+.filter-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);
+}
+.pill-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filter-pill{
+  padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:600;
+  background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);
+  cursor:pointer;transition:all .14s;
+}
+.filter-pill:hover{background:var(--brand-soft);color:var(--brand);border-color:var(--brand)}
+.filter-pill.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chart-bar.dimmed{opacity:.16}
+
+.corridor-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;
+}
+.corridor-cell{
+  padding:9px 10px;border-radius:8px;cursor:pointer;
+  background:var(--surface-2);border:1px solid var(--border);
+  border-top:3px solid var(--ok);
+  transition:transform .12s,box-shadow .12s,border-color .12s,opacity .15s;
+}
+.corridor-cell.lvl-1{border-top-color:var(--warn)}
+.corridor-cell.lvl-2{border-top-color:var(--danger)}
+.corridor-cell.selected{
+  box-shadow:0 0 0 2px var(--brand);background:var(--brand-soft);
+}
+.corridor-cell.dimmed{opacity:.22}
+.corridor-cell:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.corridor-top{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:12.5px}
+.corridor-meta{font-size:10.5px;color:var(--text-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ============ PREVIEW DE VISÃO COMPUTACIONAL ============ */
+.vision-preview-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));
+  gap:10px;margin-top:14px;
+}
+.vision-thumb{
+  border:1px solid var(--border);border-radius:9px;overflow:hidden;
+  background:var(--surface-2);position:relative;
+}
+.vision-thumb img{
+  width:100%;height:96px;object-fit:cover;display:block;background:#091410;
+}
+.vision-thumb-body{padding:7px 9px;font-size:11px}
+.vision-thumb-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+
+/* ============ ROI BANNER & IMPRESSÃO EXECUTIVA ============ */
+.roi-banner{
+  background:linear-gradient(135deg, #073b27 0%, #0d5c3f 55%, #0f7a52 100%);
+  color:#fff;border-radius:var(--radius);padding:18px 22px;margin-bottom:16px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;
+  align-items:center;box-shadow:var(--shadow-md);
+}
+.roi-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;color:#6ee7b7;margin-top:2px}
+.roi-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.78)}
+.roi-sub{font-size:11.5px;color:rgba(255,255,255,.85);margin-top:3px}
+
+.print-header{display:none}
+@media print{
+  body{background:#fff !important;color:#000 !important}
+  .sidebar,.topbar,.bnav,.toolbar,.toast-stack,#login,#qr-modal,.no-print{display:none !important}
+  .app{display:block !important}
+  .content{max-width:100% !important;padding:0 !important}
+  .card{box-shadow:none !important;border:1px solid #ccc !important;break-inside:avoid;margin-bottom:14px !important}
+  .print-header{
+    display:flex !important;align-items:center;justify-content:space-between;
+    padding-bottom:12px;margin-bottom:16px;border-bottom:2px solid #0d5c3f;
+  }
+}
 </style>
 </head>
 <body>
@@ -963,18 +1057,20 @@ html[data-device="mobile"] .qr-card{max-width:none;border-radius:16px 16px 0 0;p
       </button>
     </div>
     <div class="field" style="margin-bottom:0">
-      <label for="qr-url">Link de acesso (Pinggy)</label>
-      <input id="qr-url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://xxxxx.free.pinggy.net">
+      <label for="qr-url">Link público da plataforma (Vercel)</label>
+      <input id="qr-url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://sima-wind-fence-theta.vercel.app">
     </div>
-    <div class="qr-box" id="qr-box"><div class="qr-empty">Cole o link do Pinggy acima e clique em <b>Gerar QR Code</b>.</div></div>
+    <div class="qr-box" id="qr-box"><div class="qr-empty">Gerando QR Code de acesso…</div></div>
     <p class="hint qr-hint" id="qr-hint"></p>
     <div class="qr-actions">
-      <button id="qr-gen" type="button">Gerar QR Code</button>
+      <button id="qr-gen" type="button">Atualizar QR</button>
       <button id="qr-copy" class="ghost" type="button">Copiar link</button>
       <button id="qr-dl" class="ghost" type="button">Baixar PNG</button>
     </div>
   </div>
 </div>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
 
 <script>
@@ -995,6 +1091,62 @@ const TITLES={
 
 /* ============ STATE ============ */
 let TOK=localStorage.getItem('tok'),ST=null,SEL=0,TAB='i',RC=[],MSG='',ML=null;
+let FLT_LVL='all', FLT_ZONE='all', MAP_MODE='corridor', PREVIEWS=[];
+
+/* ============ TOAST & EXPORT HELPERS ============ */
+function toast(msg, tone='ok'){
+  const box=$('#toast-stack');
+  if(!box) return;
+  const el=document.createElement('div');
+  el.className=`toast ${tone}`;
+  const icon = tone==='danger' ? '⚠' : tone==='warn' ? '●' : '✓';
+  el.innerHTML=`<b style="font-size:14px">${icon}</b><div style="flex:1">${msg}</div>`;
+  box.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .25s';setTimeout(()=>el.remove(),260);},3800);
+}
+
+function downloadCsv(filename, headers, rows){
+  const esc = v => `"${String(v??'').replace(/"/g,'""')}"`;
+  const csv = '\uFEFF' + [headers.map(esc).join(';'), ...rows.map(r=>r.map(esc).join(';'))].join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
+  toast(`Arquivo ${filename} exportado com sucesso.`,'ok');
+}
+
+async function makeDroneSamples(){
+  const samples = [
+    {name:'drone_grampo_01.png', label:'Amostra Drone #1 (Inspeção Torre)', color:'#0f5132', accent:'#ef4444', seed:17},
+    {name:'drone_grampo_02.png', label:'Amostra Drone #2 (Painel Superior)', color:'#1e3a5f', accent:'#22c55e', seed:42},
+    {name:'drone_grampo_03.png', label:'Amostra Drone #3 (Fixador Lateral)', color:'#3b2f1e', accent:'#eab308', seed:89}
+  ];
+  const files = [];
+  for(const s of samples){
+    const cv = document.createElement('canvas');
+    cv.width = 320; cv.height = 200;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = s.color; ctx.fillRect(0,0,320,200);
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1;
+    for(let gx=0;gx<320;gx+=20){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,200);ctx.stroke();}
+    for(let gy=0;gy<200;gy+=20){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(320,gy);ctx.stroke();}
+    ctx.fillStyle = '#334155'; ctx.fillRect(70,72,180,56);
+    ctx.strokeStyle = s.accent; ctx.lineWidth = 3; ctx.strokeRect(86,60,148,80);
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath(); ctx.arc(125,100,14,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(195,100,14,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.fillText(s.label, 14, 22);
+    ctx.fillStyle = s.accent;
+    ctx.fillText(`TELEMETRIA DRONE · SEED ${s.seed}`, 14, 184);
+    const blob = await new Promise(res=>cv.toBlob(res,'image/png'));
+    files.push(new File([blob], s.name, {type:'image/png'}));
+  }
+  return files;
+}
 
 /* ============ API ============ */
 async function api(p,o={}){
@@ -1061,14 +1213,57 @@ const kpi = (label,value,context,tone='',barPct=null) => `
   </div>`;
 
 /* ============ VIEWS ============ */
+function matchFilter(t){
+  if(FLT_LVL!=='all' && String(t.level)!==FLT_LVL) return false;
+  if(FLT_ZONE!=='all' && t.zone!==FLT_ZONE) return false;
+  return true;
+}
+
 function viewI(){
   const x=ST.items[SEL];
-  const bars=ST.items.map((t,i)=>`
-    <g class="chart-bar" data-i="${i}" tabindex="0" role="button" aria-label="${t.code} score ${t.score}">
+  const counts = {
+    all: ST.items.length,
+    l2: ST.items.filter(t=>t.level===2).length,
+    l1: ST.items.filter(t=>t.level===1).length,
+    l0: ST.items.filter(t=>t.level===0).length
+  };
+  const zones = ['Pátio','Ferrovia','Área livre'];
+
+  const bars=ST.items.map((t,i)=>{
+    const ok = matchFilter(t);
+    return `
+    <g class="chart-bar${ok?'':' dimmed'}" data-i="${i}" tabindex="0" role="button" aria-label="${t.code} score ${t.score}">
       <rect class="bar-${t.level}${i==SEL?' bar-select':''}"
             x="${i*20+2}" y="${130-t.score*1.4}" width="17" height="${Math.max(2,t.score*1.4)}" rx="2"/>
       <text x="${i*20+10.5}" y="146" font-size="8" text-anchor="middle" fill="var(--text-3)">${i+1}</text>
-    </g>`).join('');
+    </g>`;
+  }).join('');
+
+  const corridorCells=ST.items.map((t,i)=>{
+    const ok = matchFilter(t);
+    return `
+    <div class="corridor-cell lvl-${t.level}${i==SEL?' selected':''}${ok?'':' dimmed'}" data-i="${i}" role="button" tabindex="0" title="${t.code} · km ${t.km} (${t.zone}) · Score ${t.score}">
+      <div class="corridor-top">
+        <span>${t.code}</span>
+        <span class="mono" style="font-size:11.5px;color:var(--${t.level==2?'danger':t.level==1?'warn':'ok'})">${t.score}</span>
+      </div>
+      <div class="corridor-meta">km ${t.km} · ${t.zone}</div>
+      <div class="corridor-meta mono">${t.bad}/${t.clamps} defeitos</div>
+    </div>`;
+  }).join('');
+
+  const hist = x.history && x.history.length ? x.history : [{bad:x.bad, ts:'', source:x.source}];
+  const maxBad = Math.max(20, ...hist.map(h=>h.bad), Math.round(x.clamps*0.35));
+  const hPts = hist.map((h,idx)=>{
+    const px = hist.length===1 ? 150 : 16 + idx * (268 / (hist.length-1));
+    const py = 66 - (h.bad / maxBad) * 48;
+    return `${px.toFixed(1)},${py.toFixed(1)}`;
+  }).join(' ');
+  const hDots = hist.map((h,idx)=>{
+    const px = hist.length===1 ? 150 : 16 + idx * (268 / (hist.length-1));
+    const py = 66 - (h.bad / maxBad) * 48;
+    return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="var(--brand)"/><text x="${px.toFixed(1)}" y="${Math.max(11,py-6).toFixed(1)}" font-size="8.5" text-anchor="middle" fill="var(--text-2)" class="mono">${h.bad}</text>`;
+  }).join('');
 
   const alts=x.alternatives.map(a=>`
     <tr class="${a.action==x.best?'best-row':''}">
@@ -1078,28 +1273,62 @@ function viewI(){
       <td class="num"><b>${R(a.total)}</b></td>
     </tr>`).join('');
 
+  const previewHtml = PREVIEWS.length ? `
+    <div class="vision-preview-grid">
+      ${PREVIEWS.map(p=>`
+        <div class="vision-thumb">
+          <img src="${p.url}" alt="${p.name}">
+          <div class="vision-thumb-body">
+            <div class="vision-thumb-name" title="${p.name}">${p.name}</div>
+            <div class="row-between">
+              <span class="badge ${p.bad>0?'danger':'ok'}" style="font-size:10px;padding:1px 6px">${p.bad>0?'Defeituoso':'Saudável'}</span>
+              <span class="mono muted" style="font-size:10.5px">${Math.round(p.conf*100)}%</span>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>` : '';
+
   return `
   <div class="card" style="margin-bottom:16px">
     <div class="card-head">
       <div>
-        <div class="card-title">Mapa de criticidade</div>
-        <div class="card-sub">30 trechos de 300 m · 9 km monitorados</div>
+        <div class="card-title">Corredor Operacional &amp; Mapa de Criticidade</div>
+        <div class="card-sub">30 trechos de 300 m · km 0,0 ao km 8,7 (9 km monitorados)</div>
       </div>
-      <div class="row">
-        <span class="badge ok">Normal</span>
-        <span class="badge warn">Atenção</span>
-        <span class="badge danger">Crítico</span>
+      <div class="row no-print">
+        <button type="button" class="sm ${MAP_MODE==='corridor'?'':'ghost'}" data-map-mode="corridor">Planta do Corredor</button>
+        <button type="button" class="sm ${MAP_MODE==='bars'?'':'ghost'}" data-map-mode="bars">Gráfico de Score</button>
       </div>
     </div>
-    <div class="chart-wrap">
-      <svg viewBox="0 0 604 152" role="img" aria-label="Score por trecho">
-        <line class="chart-threshold" x1="0" x2="604" y1="${130-ST.params.crit*1.4}" y2="${130-ST.params.crit*1.4}" stroke="var(--danger)"/>
-        <line class="chart-threshold" x1="0" x2="604" y1="${130-ST.params.warn*1.4}" y2="${130-ST.params.warn*1.4}" stroke="var(--warn)"/>
-        <text class="chart-axis" x="606" y="${130-ST.params.crit*1.4+3}" text-anchor="end" font-size="8" fill="var(--text-3)" dx="-4">${ST.params.crit}</text>
-        <text class="chart-axis" x="606" y="${130-ST.params.warn*1.4+3}" text-anchor="end" font-size="8" fill="var(--text-3)" dx="-4">${ST.params.warn}</text>
-        ${bars}
-      </svg>
+
+    <div class="filter-bar no-print">
+      <div class="pill-group">
+        <span class="muted" style="font-weight:600;margin-right:4px">Criticidade:</span>
+        <button type="button" class="filter-pill ${FLT_LVL==='all'?'active':''}" data-flt-lvl="all">Todos (${counts.all})</button>
+        <button type="button" class="filter-pill ${FLT_LVL==='2'?'active':''}" data-flt-lvl="2">Críticos (${counts.l2})</button>
+        <button type="button" class="filter-pill ${FLT_LVL==='1'?'active':''}" data-flt-lvl="1">Atenção (${counts.l1})</button>
+        <button type="button" class="filter-pill ${FLT_LVL==='0'?'active':''}" data-flt-lvl="0">Normais (${counts.l0})</button>
+      </div>
+      <div class="pill-group">
+        <span class="muted" style="font-weight:600;margin-right:4px">Zona:</span>
+        <button type="button" class="filter-pill ${FLT_ZONE==='all'?'active':''}" data-flt-zone="all">Todas</button>
+        ${zones.map(z=>`<button type="button" class="filter-pill ${FLT_ZONE===z?'active':''}" data-flt-zone="${z}">${z}</button>`).join('')}
+      </div>
     </div>
+
+    ${MAP_MODE==='corridor' ? `
+      <div class="corridor-grid">${corridorCells}</div>
+    ` : `
+      <div class="chart-wrap">
+        <svg viewBox="0 0 604 152" role="img" aria-label="Score por trecho">
+          <line class="chart-threshold" x1="0" x2="604" y1="${130-ST.params.crit*1.4}" y2="${130-ST.params.crit*1.4}" stroke="var(--danger)"/>
+          <line class="chart-threshold" x1="0" x2="604" y1="${130-ST.params.warn*1.4}" y2="${130-ST.params.warn*1.4}" stroke="var(--warn)"/>
+          <text class="chart-axis" x="606" y="${130-ST.params.crit*1.4+3}" text-anchor="end" font-size="8" fill="var(--text-3)" dx="-4">${ST.params.crit}</text>
+          <text class="chart-axis" x="606" y="${130-ST.params.warn*1.4+3}" text-anchor="end" font-size="8" fill="var(--text-3)" dx="-4">${ST.params.warn}</text>
+          ${bars}
+        </svg>
+      </div>
+    `}
   </div>
 
   <div class="grid-2" style="margin-bottom:16px">
@@ -1107,7 +1336,7 @@ function viewI(){
       <div class="card-head">
         <div>
           <div class="card-title">Trecho ${x.code} · km ${x.km}</div>
-          <div class="card-sub">${x.zone} · torre ${x.height} m · ${x.clamps} grampos</div>
+          <div class="card-sub">${x.zone} · torre ${x.height} m · idade ${x.age} meses · ${x.clamps} grampos</div>
         </div>
         ${badge(x.level)}
       </div>
@@ -1116,16 +1345,31 @@ function viewI(){
           <div class="muted">Score de criticidade</div>
           <div class="mono" style="font-size:30px;font-weight:600;letter-spacing:-.03em">${x.score}<span class="muted" style="font-size:14px">/100</span></div>
         </div>
+        <div style="text-align:center">
+          <div class="muted">Fadiga acumulada</div>
+          <div class="mono" style="font-size:22px;font-weight:600">${Math.round(x.fatigue*100)}<span class="muted" style="font-size:13px">%</span></div>
+        </div>
         <div style="text-align:right">
           <div class="muted">Grampos defeituosos</div>
           <div class="mono" style="font-size:22px;font-weight:600">${x.bad}<span class="muted" style="font-size:13px">/${x.clamps}</span></div>
         </div>
       </div>
       <ul class="factors">${x.factors.map(z=>`<li>${z}</li>`).join('')}</ul>
+
+      <div class="divider"></div>
+      <div class="row-between" style="margin-bottom:4px">
+        <span class="card-title" style="font-size:12px">Curva histórica de degradação (${hist.length} ${hist.length===1?'inspeção':'inspeções'})</span>
+        <span class="mono muted" style="font-size:11px">Defeito predominante: ${x.defect}</span>
+      </div>
+      <svg viewBox="0 0 300 78" style="width:100%;height:78px;background:var(--surface-2);border-radius:8px;border:1px solid var(--border)">
+        <polyline fill="none" stroke="var(--brand)" stroke-width="2" points="${hPts}"/>
+        ${hDots}
+      </svg>
     </div>
     <div class="card">
       <div class="card-head">
         <div class="card-title">Alternativas por custo esperado</div>
+        <button type="button" class="ghost sm no-print" id="exp-asset-csv">Exportar Trechos (CSV)</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -1134,41 +1378,50 @@ function viewI(){
         </table>
       </div>
       <div class="divider"></div>
-      <div class="card-title" style="font-size:12px">Recomendação</div>
-      <p class="muted-2" style="margin-top:6px"><b>${x.best_label}</b>${x.week?` · programado para semana ${x.week}`:''}</p>
+      <div class="card-title" style="font-size:12px">Recomendação Ótima (CBM + IA)</div>
+      <p class="muted-2" style="margin-top:6px"><b>${x.best_label}</b>${x.week?` · programado para semana S${x.week}`:''}</p>
       <p class="hint" style="margin-top:6px">${x.why}</p>
     </div>
   </div>
 
-  <div class="card">
+  <div class="card no-print">
     <div class="card-head">
       <div>
-        <div class="card-title">Inspeção visual assistida por IA</div>
-        <div class="card-sub">Envie fotos do drone para atualizar o score do trecho ${x.code}</div>
+        <div class="card-title">Inspeção visual assistida por IA (Drone / Câmera)</div>
+        <div class="card-sub">Envie fotos de grampos ou teste instantaneamente com amostras de voo no trecho ${x.code}</div>
       </div>
       <span class="badge ${ST.sources?.vision?.includes('simulado') ? 'warn' : 'ok'}">
-        ${ST.sources?.vision?.includes('simulado') ? '⚠ MODO SIMULADO' : 'modelo ativo'}
+        ${ST.sources?.vision?.includes('simulado') ? '⚠ MODO SIMULADO (SHA-256)' : 'MODELO ONNX/YOLO ATIVO'}
       </span>
     </div>
     <div class="row">
       <input type="file" id="fi" accept="image/*" multiple style="flex:1;min-width:200px">
-      <button id="up">Classificar e atualizar</button>
+      <button id="up">Classificar imagens</button>
+      <button id="up-demo" type="button" class="ghost">Testar com Amostra de Drone (3 fotos)</button>
     </div>
-    ${MSG?`<p class="hint" style="margin-top:10px;color:var(--ok)">${MSG}</p>`:''}
-    <p class="hint" style="margin-top:8px">A fração de grampos ruins nas fotos é extrapolada para os ${x.clamps} grampos do trecho.</p>
+    ${MSG?`<p class="hint" style="margin-top:10px;color:var(--ok);font-weight:600">${MSG}</p>`:''}
+    ${previewHtml}
+    <p class="hint" style="margin-top:8px">A fração de grampos defeituosos identificados pela visão computacional é extrapolada para os ${x.clamps} grampos do trecho.</p>
   </div>`;
 }
 
 function viewP(){
   const s=ST.strategies;
-  const rows=ST.items.filter(x=>x.week).sort((a,b)=>a.week-b.week||b.score-a.score).map(x=>`
+  const econCal = s.calendario.total - s.condicao.total;
+  const econCor = s.corretiva.total - s.condicao.total;
+  const pctCal = Math.round((1 - s.condicao.total / Math.max(1, s.calendario.total)) * 100);
+  const pctCor = Math.round((1 - s.condicao.total / Math.max(1, s.corretiva.total)) * 100);
+  const planItems = ST.items.filter(x=>x.week).sort((a,b)=>a.week-b.week||b.score-a.score);
+
+  const rows=planItems.map(x=>`
     <tr>
-      <td class="mono">S${x.week}</td>
-      <td><b>${x.code}</b></td>
-      <td>${badge(x.level)}</td>
+      <td class="mono"><b>S${x.week}</b></td>
+      <td><b>${x.code}</b> <span class="muted">(km ${x.km} · ${x.zone})</span></td>
+      <td>${badge(x.level)} <span class="mono muted">${x.score}</span></td>
       <td>${x.best_label}</td>
       <td class="num">${x.qty}</td>
       <td class="num">${R(x.cost)}</td>
+      <td class="num">${R(x.risk_after)}</td>
     </tr>`).join('');
 
   const strat=(n,k,desc,tone='')=>`
@@ -1180,17 +1433,39 @@ function viewP(){
     </tr>`;
 
   return `
+  <div class="roi-banner">
+    <div>
+      <div class="roi-lbl">Economia vs. Manutenção por Calendário</div>
+      <div class="roi-val">${econCal>=0?R(econCal):'−'+R(Math.abs(econCal))}</div>
+      <div class="roi-sub">Redução de <b>${pctCal}%</b> no custo total esperado (${ST.params.horizon} dias)</div>
+    </div>
+    <div>
+      <div class="roi-lbl">Risco Evitado vs. Corretiva</div>
+      <div class="roi-val">${econCor>=0?R(econCor):'−'+R(Math.abs(econCor))}</div>
+      <div class="roi-sub">Mitigação de <b>${pctCor}%</b> das perdas por colapso estrutural</div>
+    </div>
+    <div>
+      <div class="roi-lbl">Ordens de Serviço Programadas</div>
+      <div class="roi-val">${planItems.length} trechos</div>
+      <div class="roi-sub">Demanda total: <b>${f(ST.kpi.demand)} grampos</b> (${ST.params.capacity} trechos/semana)</div>
+    </div>
+  </div>
+
   <div class="card" style="margin-bottom:16px">
     <div class="card-head">
       <div>
-        <div class="card-title">Cronograma de intervenção</div>
-        <div class="card-sub">Equipe dimensionada para ${ST.params.capacity} trechos por semana</div>
+        <div class="card-title">Cronograma de Intervenção e Ordens de Serviço</div>
+        <div class="card-sub">Equipe dimensionada para ${ST.params.capacity} trechos por semana · Priorização por score e risco</div>
+      </div>
+      <div class="row no-print">
+        <button type="button" class="ghost sm" id="exp-plan-csv">Exportar Cronograma (CSV)</button>
+        <button type="button" class="sm" id="exp-plan-pdf">Relatório Executivo (PDF / Imprimir)</button>
       </div>
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Semana</th><th>Trecho</th><th>Nível</th><th>Ação</th><th class="num">Grampos</th><th class="num">Custo</th></tr></thead>
-        <tbody>${rows||'<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Nenhuma intervenção necessária no horizonte.</td></tr>'}</tbody>
+        <thead><tr><th>Semana</th><th>Trecho / Local</th><th>Criticidade</th><th>Ação Recomendada</th><th class="num">Grampos</th><th class="num">Custo Direto</th><th class="num">Risco Residual</th></tr></thead>
+        <tbody>${rows||'<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Nenhuma intervenção necessária no horizonte.</td></tr>'}</tbody>
       </table>
     </div>
   </div>
@@ -1198,23 +1473,22 @@ function viewP(){
   <div class="card">
     <div class="card-head">
       <div>
-        <div class="card-title">Comparativo de estratégias de manutenção</div>
-        <div class="card-sub">Custo direto + risco esperado no horizonte de ${ST.params.horizon} dias</div>
+        <div class="card-title">Comparativo Econômico de Estratégias</div>
+        <div class="card-sub">Custo direto de manutenção + risco residual esperado no horizonte de ${ST.params.horizon} dias</div>
       </div>
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Estratégia</th><th class="num">Custo direto</th><th class="num">Risco esperado</th><th class="num">Total</th></tr></thead>
+        <thead><tr><th>Estratégia</th><th class="num">Custo direto</th><th class="num">Risco esperado</th><th class="num">Custo Total Esperado</th></tr></thead>
         <tbody>
-          ${strat('Corretiva','corretiva','Esperar a falha ocorrer')}
-          ${strat('Calendário','calendario',`Trocar trechos com ${ST.params.calendar_age}+ meses`)}
-          ${strat('Por condição','condicao','IA + custo esperado','best-row')}
+          ${strat('Corretiva (Run-to-Failure)','corretiva','Intervir apenas após rompimento da tela/grampos')}
+          ${strat('Preventiva por Calendário','calendario',`Substituição sistemática em trechos com ${ST.params.calendar_age}+ meses`)}
+          ${strat('Preditiva por Condição (SIMA · CBM + IA)','condicao','Otimização combinando visão computacional, fadiga Rainflow e XGBoost','best-row')}
         </tbody>
       </table>
     </div>
     <p class="hint" style="margin-top:12px">
-      Risco esperado = probabilidade no horizonte × consequência × custo de falha (${R(ST.params.fail_cost)}).
-      Parâmetros editáveis em Administração.
+      Risco esperado = probabilidade de falha no horizonte × fator de consequência (altura e zona) × custo de colapso (${R(ST.params.fail_cost)}).
     </p>
   </div>`;
 }
@@ -1289,7 +1563,10 @@ function viewD(){
         <div class="card-title">Rastreabilidade de decisões</div>
         <div class="card-sub">Cada recomendação guarda parâmetros, alternativas e versão do modelo</div>
       </div>
-      <button id="gen">Gerar recomendações</button>
+      <div class="row no-print">
+        <button type="button" class="ghost sm" id="exp-dec-csv">Exportar Auditoria (CSV)</button>
+        <button id="gen">Gerar recomendações</button>
+      </div>
     </div>
     <div class="row" style="gap:24px">
       <div>
@@ -1564,54 +1841,129 @@ function draw(){
     </div>
   </div>`;
 
-  // ✅ CORREÇÃO: chama a função com ()
   const RENDERERS = {i:viewI, p:viewP, e:viewE, m:viewM, d:viewD, a:viewA};
   const renderer = RENDERERS[TAB];
   const body = renderer ? renderer() : '<div class="card"><div class="muted">Seção indisponível.</div></div>';
+  const printHeader = `
+    <div class="print-header">
+      <div>
+        <div style="font-size:18px;font-weight:700;color:#0d5c3f">Wind Fence Care · SIMA — Relatório Executivo de Integridade</div>
+        <div style="font-size:11.5px;color:#4a5560">Emitido por ${ST.user.username} (${ST.user.role}) em ${new Date().toLocaleString('pt-BR')} · Modelo: ${ST.model_version}</div>
+      </div>
+      <div style="font-weight:700;font-size:16px;letter-spacing:.15em;color:#0d5c3f">VALE</div>
+    </div>`;
 
-  $('#v').innerHTML = toolbar + kpiHtml + body;
+  $('#v').innerHTML = printHeader + toolbar + kpiHtml + body;
   bind();
 }
 
 /* ============ SETTINGS ============ */
-const sp=async b=>{try{await api('/settings',{method:'PUT',json:b});await load();}catch(e){alert(e.message);}};
+const sp=async b=>{
+  try{
+    await api('/settings',{method:'PUT',json:b});
+    toast('Parâmetros atualizados com sucesso.','ok');
+    await load();
+  }catch(e){toast(e.message,'danger');}
+};
 
 /* ============ BIND ============ */
 function bind(){
-  $$('.chart-bar').forEach(g=>{
-    const go=()=>{SEL=+g.dataset.i;MSG='';draw();};
+  $$('.chart-bar, .corridor-cell').forEach(g=>{
+    const go=()=>{SEL=+g.dataset.i;MSG='';PREVIEWS=[];draw();};
     g.addEventListener('click',go);
     g.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go();}});
   });
 
+  $$('[data-map-mode]').forEach(b=>{
+    b.onclick=()=>{MAP_MODE=b.dataset.mapMode;draw();};
+  });
+  $$('[data-flt-lvl]').forEach(b=>{
+    b.onclick=()=>{FLT_LVL=b.dataset.fltLvl;draw();};
+  });
+  $$('[data-flt-zone]').forEach(b=>{
+    b.onclick=()=>{FLT_ZONE=b.dataset.fltZone;draw();};
+  });
+
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
 
-  on('#up',async()=>{
-    const fs=$('#fi').files;
-    if(!fs.length) return alert('Escolha ao menos uma imagem.');
-    const fd=new FormData();[...fs].forEach(z=>fd.append('files',z));
+  async function runVisionUpload(fileList){
+    if(!fileList || !fileList.length) return toast('Escolha ao menos uma imagem para classificar.','warn');
+    const filesArr = [...fileList];
+    const urls = filesArr.map(f=>URL.createObjectURL(f));
+    const fd=new FormData();
+    filesArr.forEach(z=>fd.append('files',z));
     try{
       const r=await api('/assets/'+ST.items[SEL].id+'/upload',{method:'POST',body:fd});
-      MSG=`${r.bad_samples} de ${r.samples} grampos ruins · estimativa ${r.bad_estimated} no trecho · fonte: ${r.source}`;
+      MSG=`Diagnóstico concluído: ${r.bad_samples} de ${r.samples} amostras com defeito · Estimativa atualizada: ${r.bad_estimated}/${ST.items[SEL].clamps} grampos ruins no trecho ${ST.items[SEL].code} (confiança ${Math.round(r.conf*100)}%, fonte: ${r.source})`;
+      PREVIEWS = (r.files || filesArr.map(f=>({filename:f.name,n_bad:0,conf:r.conf}))).map((meta,idx)=>({
+        name: meta.filename || filesArr[idx]?.name || `Amostra ${idx+1}`,
+        url: urls[idx],
+        bad: meta.n_bad,
+        conf: meta.conf
+      }));
+      toast(`Inspeção visual do trecho ${ST.items[SEL].code} processada (${r.samples} imagens).`,'ok');
       await load();
-    }catch(e){alert(e.message);}
+    }catch(e){
+      toast(e.message,'danger');
+    }
+  }
+
+  on('#up',()=>runVisionUpload($('#fi').files));
+  on('#up-demo',async()=>{
+    toast('Gerando 3 imagens de telemetria de drone e classificando…','info');
+    const demoFiles = await makeDroneSamples();
+    await runVisionUpload(demoFiles);
+  });
+
+  on('#exp-asset-csv',()=>{
+    downloadCsv('sima_trechos_criticidade.csv',
+      ['Trecho','Km','Zona','Altura_m','Idade_meses','Grampos_Total','Grampos_Ruins','Fadiga_pct','Score','Nivel','Acao_Recomendada','Semana','Custo_Direto_BRL','Risco_Residual_BRL','Custo_Total_BRL'],
+      ST.items.map(x=>[x.code,x.km,x.zone,x.height,x.age,x.clamps,x.bad,Math.round(x.fatigue*100),x.score,CL[x.level],x.best_label,x.week?'S'+x.week:'-',x.cost,x.risk_after,x.total])
+    );
+  });
+
+  on('#exp-plan-csv',()=>{
+    const planItems = ST.items.filter(x=>x.week).sort((a,b)=>a.week-b.week||b.score-a.score);
+    downloadCsv('sima_cronograma_intervencao.csv',
+      ['Semana','Trecho','Km','Zona','Criticidade','Score','Ordem_de_Servico','Qtd_Grampos','Custo_Direto_BRL','Risco_Residual_BRL','Total_Esperado_BRL'],
+      planItems.map(x=>['S'+x.week,x.code,x.km,x.zone,CL[x.level],x.score,x.best_label,x.qty,x.cost,x.risk_after,x.total])
+    );
+  });
+
+  on('#exp-plan-pdf',()=>{
+    window.print();
+  });
+
+  on('#exp-dec-csv',()=>{
+    if(!RC.length) return toast('Gere recomendações primeiro para exportar o histórico.','warn');
+    downloadCsv('sima_auditoria_decisoes.csv',
+      ['ID','Data_Hora','Trecho','Score','Nivel','Acao_Sugerida','Status','Acao_Final','Decidido_Por','Nota','Versao_Modelo'],
+      RC.map(r=>[r.id,r.ts,r.code,r.score,CL[r.level],r.label,r.status,r.final_action?ST.labels[r.final_action]:r.label,r.decided_by||'-',r.note||'',r.model_version])
+    );
   });
 
   on('#gen',async()=>{
-    await api('/recommendations/generate',{method:'POST'});
+    const res = await api('/recommendations/generate',{method:'POST'});
     RC=await api('/recommendations');
+    toast(`${res.created} recomendações geradas e registradas para auditoria.`,'ok');
     draw();
   });
 
   $$('[data-ok]').forEach(b=>b.onclick=async()=>{
     const i=b.dataset.ok;
-    try{await api(`/recommendations/${i}/decision`,{method:'POST',json:{decision:'aprovada',note:$('#nt'+i).value}});await load();}
-    catch(e){alert(e.message);}
+    try{
+      await api(`/recommendations/${i}/decision`,{method:'POST',json:{decision:'aprovada',note:$('#nt'+i).value}});
+      toast('Recomendação aprovada e registrada.','ok');
+      await load();
+    }catch(e){toast(e.message,'danger');}
   });
   $$('[data-aj]').forEach(b=>b.onclick=async()=>{
     const i=b.dataset.aj;
-    try{await api(`/recommendations/${i}/decision`,{method:'POST',json:{decision:'ajustada',final_action:$('#sel'+i).value,note:$('#nt'+i).value}});await load();}
-    catch(e){alert(e.message);}
+    try{
+      await api(`/recommendations/${i}/decision`,{method:'POST',json:{decision:'ajustada',final_action:$('#sel'+i).value,note:$('#nt'+i).value}});
+      toast('Decisão ajustada com justificativa registrada.','ok');
+      await load();
+    }catch(e){toast(e.message,'danger');}
   });
 
   on('#tt',async()=>{
@@ -1619,26 +1971,38 @@ function bind(){
     const a=document.createElement('a');
     a.href=URL.createObjectURL(await r.blob());
     a.download='modelo_falhas.csv';a.click();
+    toast('Template CSV baixado.','ok');
   });
   on('#tr',async()=>{
     const fl=$('#tf').files[0];
-    if(!fl) return alert('Escolha um CSV.');
+    if(!fl) return toast('Escolha um arquivo CSV para treinar o modelo.','warn');
     const fd=new FormData();fd.append('file',fl);
-    try{await api('/ml/train',{method:'POST',body:fd});await load();}
-    catch(e){alert(e.message);}
+    try{
+      await api('/ml/train',{method:'POST',body:fd});
+      toast('Modelo XGBoost retreinado com o CSV enviado!','ok');
+      await load();
+    }catch(e){toast(e.message,'danger');}
   });
   on('#ts',async()=>{
-    try{await api('/ml/train',{method:'POST'});await load();}
-    catch(e){alert(e.message);}
+    try{
+      await api('/ml/train',{method:'POST'});
+      toast('Modelo restaurado para a base sintética padrão.','ok');
+      await load();
+    }catch(e){toast(e.message,'danger');}
   });
 
   on('#sp',()=>{
     const b={};$$('[data-p]').forEach(i=>b[i.dataset.p]=i.value);sp(b);
   });
   on('#rs',async()=>{
-    if(!confirm('Restaurar os dados de demonstração?'))return;
-    try{await api('/admin/reset?scenario='+$('#sc').value,{method:'POST'});SEL=0;RC=[];await load();}
-    catch(e){alert(e.message);}
+    if(!confirm('Restaurar os dados de demonstração para o cenário selecionado?'))return;
+    try{
+      const scVal = $('#sc').value;
+      await api('/admin/reset?scenario='+scVal,{method:'POST'});
+      SEL=0;RC=[];PREVIEWS=[];MSG='';
+      toast(`Base restaurada com sucesso no cenário "${scVal}".`,'ok');
+      await load();
+    }catch(e){toast(e.message,'danger');}
   });
 
   const w=$('#w'); if(w) w.oninput=e=>{const v=Math.round(e.target.value);e.target.previousElementSibling.querySelector('.mono').textContent=v+'%';};
@@ -1690,8 +2054,11 @@ $$('[data-demo-u]').forEach(b=>{
 });
 $('#out').onclick=out;
 $('#sim').onclick=async()=>{
-  try{await api('/inspections/simulate',{method:'POST'});await load();}
-  catch(e){alert(e.message);}
+  try{
+    await api('/inspections/simulate',{method:'POST'});
+    toast('Nova rodada de inspeção (+7 dias de vento e voo de drone) simulada com sucesso!','ok');
+    await load();
+  }catch(e){toast(e.message,'danger');}
 };
 $$('.sb-item').forEach(b=>{
   b.onclick=async()=>{
@@ -1747,7 +2114,7 @@ if(TOK) start().catch(()=>out());
   function hostOf(u){try{return new URL(u).hostname;}catch(e){return '';}}
   function defaultUrl(){
     if(!isLocalHost(location.hostname)&&location.protocol.indexOf('http')===0) return location.origin;
-    try{return localStorage.getItem('qr_url')||'';}catch(e){return '';}
+    try{return localStorage.getItem('qr_url')||'https://sima-wind-fence-theta.vercel.app';}catch(e){return 'https://sima-wind-fence-theta.vercel.app';}
   }
   function setHint(t,cls){hint.textContent=t||'';hint.className='hint qr-hint'+(cls?' '+cls:'');}
 
@@ -1763,8 +2130,8 @@ if(TOK) start().catch(()=>out());
     var url=normalize(inp.value);
     if(!url){
       lastUrl='';canvas=null;
-      box.innerHTML='<div class="qr-empty">Cole o link do Pinggy acima e clique em <b>Gerar QR Code</b>.</div>';
-      setHint('Informe o link que o Pinggy mostrou no terminal.','warn');return;
+      box.innerHTML='<div class="qr-empty">Informe o link público acima e clique em <b>Atualizar QR</b>.</div>';
+      setHint('Use o endereço oficial da plataforma na Vercel para acesso externo.','warn');return;
     }
     try{
       var qr=qrcode(0,'M');qr.addData(url);qr.make();
@@ -1774,9 +2141,8 @@ if(TOK) start().catch(()=>out());
       lastUrl=url;inp.value=url;
       var h=hostOf(url);
       try{localStorage.setItem('qr_url',url);}catch(e){}
-      if(isLocalHost(h)) setHint('Atenção: este endereço só abre neste computador ou na sua rede local. Para acessar de fora, use o link público do Pinggy.','warn');
-      else if(/pinggy/i.test(h)) setHint('Link do Pinggy. O túnel gratuito expira em ~60 min; se reiniciar, a URL muda e o QR precisa ser gerado de novo.','ok');
-      else setHint('QR Code gerado para: '+url);
+      if(isLocalHost(h)) setHint('Atenção: este endereço é local. Para acesso em celulares fora da rede, utilize https://sima-wind-fence-theta.vercel.app','warn');
+      else setHint('QR Code pronto para acesso imediato em: '+url,'ok');
     }catch(e){
       canvas=null;box.innerHTML='<div class="qr-empty">Não foi possível gerar o QR Code para esse link (muito longo?).</div>';
       setHint('');
